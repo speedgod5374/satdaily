@@ -12,3 +12,8 @@
 - C. Line art unit cards
 - D. 3D solids as streak rewards
 - E. Compass daily goal, ruler progress bar, line art empty state
+
+## Second round
+
+- Rejected: radial skill map, road-to-test-day number line, graph paper in answer feedback.
+- Revising (see `design/revisions.html`, not yet approved): 3D practice calendar, simpler session art, plain answer feedback.
