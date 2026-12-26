@@ -1142,7 +1142,7 @@ const articles={12:{
  'Let $x$ be hours and $y$ the bike bill in dollars. The shop charges $y=x+1$. Spending exactly the budget means $x+y=5$. Each equation alone allows many pairs. A solution must make both true at once.',
  'Try $(1,2)$. It fits the bike bill, but you spend only $3$ dollars. At $(2,3)$ the bill is right and the full $5$ dollars are accounted for.'],
  ['Where the lines meet',
- 'Every point on a line is a pair that satisfies its equation. A shared point satisfies both. Rewrite the budget as $y=5-x$ to see the two lines. Try each case, then move the second line.',systemsGraph],
+ 'Every point on a line is a pair that satisfies its equation. A shared point satisfies both. Rewrite the budget as $y=5-x$ to see the two lines. Try None, then move the intercept to $1$. Why does the solution count jump straight from zero to infinity? The slopes stay equal. Moving the line can close the gap everywhere, but never at just one point.',systemsGraph],
  ['Substitution · follow one quantity',
  'Use this when a variable is already alone or has coefficient $1$ or $-1$. Equal expressions can replace each other without changing which pairs work.',
  ['Replace $y$ in $x+y=5$ with the whole expression $x+1$.',' $x+(x+1)=5$','Combine the two copies of $x$.','$2x+1=5$','$2x=4$, so $x=2$.','Use the original rule to recover $y$.','$y=2+1=3$'],
@@ -1157,17 +1157,31 @@ const articles={12:{
  ['$2x-3y=7$','$6x+ky=20$','Multiply the first row by $3$.','$6x-9y=21$','Subtract this from the second row.','$(k+9)y=-1$'],
  'At $k=-9$ the result is $0=-1$. No pair can make that true. Every other value lets you divide by $k+9$ and find one $y$, then one $x$. Dividing too early would lose the exceptional case.',
  'Replace $20$ with $21$ and keep $k=-9$. Now the subtraction gives $0=0$. The second equation repeats the first, so every point on the first line works. This comparison also works for vertical lines where slope is undefined.'],
+ ['Disguised systems · solve for the target',
+ 'What is $2x-y$ if both equations hold?',
+ ['$3(2x-y)+2(x+3y)=31$','$5(2x-y)-2(x+3y)=9$'],
+ 'Call the target $u=2x-y$ and the repeated expression $v=x+3y$. Renaming them preserves the equalities.',
+ ['$3u+2v=31$','$5u-2v=9$','$8u=40$','$u=5$'],
+ 'Stop at $5$. Graphing would still require combining two coordinates. Look for matching expressions before expanding.'],
+ ['Hard SAT example · two exceptional values',
+ 'Which value of $a$ makes this system inconsistent?',
+ ['$ax+6y=12$','$6x+ay=12$'],
+ 'Add the rows, then subtract the second from the first.',
+ ['$(a+6)(x+y)=24$','$(a-6)(x-y)=0$'],
+ 'When both coefficients are nonzero, the sum and difference determine one pair. Add them to find $2x$ and subtract them to find $2y$.',
+ 'At $a=-6$ the sum gives $0=24$, so this is the answer. At $a=6$ the difference gives $0=0$ and the sum reduces to $x+y=2$. Infinitely many pairs work. Test both values before dividing by a factor that might vanish.'],
  ['Desmos · read the intersection',
  'Open the graphing calculator and type y=x+1 and x+y=5 on separate lines. Select a line, then tap the intersection to read $(2,3)$. The first coordinate is $x$. You can enter standard form directly.',
  'For the parameter example, enter 2x-3y=7 and 6x+ky=20. Add a slider for k and type -9 into it. Change 20 to 21. Toggle either line off to see the other underneath.',
+ 'For a single variable, graph the two sides of an equation as separate functions of $x$. Their intersection has the required $x$ because the outputs are equal there. For instance, after substitution, graph $y=2x+1$ and $y=5$. Read $x=2$. The height $5$ is the budget, not the bike bill.',
  'Graph for a quick coordinate or to check arithmetic. Zoom out if lines seem parallel. A crossing can be off screen. For an exact fraction or a parameter condition, use algebra to confirm what the screen suggests.'],
  ],
  checks:[
- ['Which pair satisfies both $y=x+1$ and $x+y=5$?',['$(1,2)$','$(2,3)$','$(3,2)$'],1,'At $(2,3)$, both $3=2+1$ and $2+3=5$ hold. The first pair misses the budget. The last reverses the coordinates and fails the first rule.'],
- ['If $y=7-2x$ and $3x-y=8$, which line follows?',['$3x-7-2x=8$','$3x+7-2x=8$','$3x-7+2x=8$'],2,'Subtract the whole expression. The minus in $3x-(7-2x)$ changes both signs. Now $5x=15$, giving $(3,1)$.'],
- ['Given $4x+3y=23$ and $2x-3y=1$, find $2x$.',['$8$','$4$','$24$'],0,'Adding cancels $y$ and yields $6x=24$. Divide by three for $2x=8$. The value $4$ answers a different question, the value of $x$.'],
- ['For $ax+4y=10$ and $4x+ay=10$, which $a$ gives no solution?',['$4$','$-4$','Both'],1,'At $4$ the rows match exactly. At $-4$ adding gives $0=20$. To find both candidates, eliminate $y$ by multiplying the first row by $a$ and the second by $4$, then subtract. The coefficient of $x$ is $a^2-16$.'],
- ['If $3x+by=8$ and $cx-10y=20$ have infinitely many solutions, find $b+c$.',['$3.5$','$11.5$','$-1$'],0,'The constants set the scale factor at $20/8=2.5$. Multiply the first row by that factor. Then $c=7.5$ and $2.5b=-10$, so $b=-4$. Adding gives $3.5$.']
+ ['If $y=9-2x$ and $5x-3y=6$, what is $x+y$?',['$3$','$6$','$9$'],1,'Subtracting $3(9-2x)$ gives $11x-27=6$. Thus $x=3$ and $y=3$. The question asks for their sum, not either coordinate.'],
+ ['If $7x+2y=31$ and $3x+6y=25$, what is $5x+4y$?',['$6$','$56$','$28$'],2,'The target coefficients are the averages of the original coefficients. Adding gives $10x+8y=56$. Divide the entire equation by two.'],
+ ['Let $f(x)=3(2x-1)+4$ and $g(x)=bx+7$. For what $b$ do their graphs have no point in common?',['$6$','$3$','$1$'],0,'Expand first. The graph of $f(x)=6x+1$ has slope $6$, not $3$. Matching that slope gives distinct parallel lines because $1$ and $7$ differ.'],
+ ['The system $k(x-3)+2y=5$ and $6x+4y=c$ has infinitely many solutions. Find $c-k$.',['$7$','$25$','$28$'],1,'Rewrite the first equation as $kx+2y=5+3k$. Double it to match the second row. Then $2k=6$ and $c=10+6k=28$. Subtract $3$ to get $25$.'],
+ ['For exactly one value of $t$, the system $tx+4y=8$ and $9x+ty=12$ has no solution. What is it?',['$-6$','$6$','$0$'],0,'Multiply the first equation by $9$ and subtract $t$ times the second. Then $(36-t^2)y=72-12t$. At $-6$ this says $0=144$. At $6$ the second equation is $1.5$ times the first. Otherwise $y$ is fixed and the second equation determines $x$.']
  ]
 }}
 function systemsGraph(){
@@ -1190,27 +1204,71 @@ function systemsGraph(){
  slider.oninput=paint;buttons[0].onclick()
 }
 function articleBody(article){
- return '<button class=plain id=skipChecks>Go to checkpoint ↓</button>'+article.blocks.map(([title,...parts])=>'<section style="min-width:0;overflow-wrap:anywhere;overflow-x:auto"><h2>'+esc(title)+'</h2>'+parts.map(p=>typeof p==='function'?'<div class=stack id=articleLab></div>':Array.isArray(p)?'<div class=note>'+p.map(s=>'<p>'+math(s)+'</p>').join('')+'</div>':'<p class=prose>'+math(p)+'</p>').join('')+'</section>').join('')+
+ return `<style>
+#view .reading{padding:clamp(16px,4vw,32px);gap:12px}
+#view .reading h1{font-size:clamp(1.8rem,6vw,2.35rem);line-height:1.14;letter-spacing:-.035em}
+#view .reading h2{font-size:1.3rem;line-height:1.3;letter-spacing:-.02em;margin:0 0 .8rem;text-wrap:balance}
+#view .reading .chapter{margin-top:1rem;min-width:0;overflow-wrap:anywhere}
+#view .reading .chapter+.chapter{border-top:1px solid var(--soft);padding-top:1.6rem}
+#view .reading .prose,#view .reading #quickCheck{font-size:clamp(1rem,3vw,1.1rem);line-height:1.65;margin:.85em 0}
+#view .reading .note{margin:1rem 0;padding:12px;line-height:1.5}
+#view .reading .note p{margin:.45rem 0}
+#view .reading .note .equation{text-align:center;font-size:clamp(.88rem,3.8vw,1rem)}
+#view .reading .math{vertical-align:middle;padding:1px}
+#view .reading #quickCheck{scroll-margin-top:20px}
+</style>`+'<button class=plain id=skipChecks>Go to checkpoint ↓</button>'+article.blocks.map(([title,...parts])=>'<section class=chapter><h2>'+esc(title)+'</h2>'+parts.map(p=>typeof p==='function'?'<div class=stack id=articleLab></div>':Array.isArray(p)?'<div class=note>'+p.map(s=>'<p class="'+(/^\s*\$[^$]+\$\s*$/.test(s)?'equation':'')+'">'+math(s)+'</p>').join('')+'</div>':'<p class=prose>'+math(p)+'</p>').join('')+'</section>').join('')+
  '<a target="_blank" rel=noopener href="https://www.desmos.com/calculator">Open Desmos ↗</a><section class=stack id=quickCheck></section>'
 }
-function mountArticle(article,onReady){
+let captureReading=()=>{}
+window.addEventListener('scroll',()=>captureReading(false),{passive:true})
+window.addEventListener('pagehide',()=>captureReading(true))
+function mountArticle(article,onReady,id){
+ const state=(D.articles??={})[id]??={index:0,answers:[]}
+ const blocks=[...document.querySelectorAll('.reading .chapter'),$('quickCheck')]
+ const top=el=>{let y=0;for(;el;el=el.offsetParent)y+=el.offsetTop;return y}
+ let pending
+ captureReading=flush=>{
+  if(!host.isConnected)return
+  const y=window.scrollY
+  const k=blocks.findLastIndex(el=>top(el)<=y+2)
+  state.position=k<0?null:[k,(y-top(blocks[k]))/Math.max(1,blocks[k].offsetHeight)]
+  clearTimeout(pending)
+  if(flush)save();else pending=setTimeout(save,250)
+ }
  for(const part of article.blocks.flat())if(typeof part==='function')part()
  const host=$('quickCheck'),end=$('articleEnd')
  end.hidden=true;end.style.display='none'
- function step(i){
-  if(i===article.checks.length){if(end.hidden)onReady();host.innerHTML='';end.hidden=false;end.style.display='';end.scrollIntoView({block:'start'});return}
+ function reveal(scroll=true){
+  if(end.hidden)onReady()
+  end.hidden=false;end.style.display=''
+  if(scroll)end.scrollIntoView({block:'start'})
+ }
+ function step(i,restore=false){
+  state.index=i
+  if(!restore)save()
+  if(i===article.checks.length){
+   host.innerHTML='<button class=plain>Retry quick checks</button>'
+   host.firstElementChild.onclick=()=>{state.answers=[];step(0)}
+   reveal(!restore);return
+  }
   const [p,choices,key,why]=article.checks[i]
   host.innerHTML='<h2>Quick check · '+(i+1)+' / '+article.checks.length+'</h2><div>'+math(p)+'</div>'+choices.map(x=>'<button class=option>'+math(x)+'</button>').join('')+'<div role=status></div>'
   const buttons=host.querySelectorAll('button'),note=host.lastElementChild
   buttons.forEach((b,j)=>b.onclick=()=>{
+   state.answers[i]=j;save()
    buttons.forEach(x=>x.disabled=true);buttons[key].classList.add('right')
    if(j!==key)b.classList.add('wrong')
    note.innerHTML='<p>'+(j===key?'Correct. ':'Answer · '+math(choices[key])+'. ')+math(why)+'</p><button class=primary>'+(i+1===article.checks.length?'Continue to checkpoint':'Next question →')+'</button>'
    note.lastElementChild.onclick=()=>{step(i+1);if(host.firstChild)host.scrollIntoView({block:'start'})}
   })
  }
- $('skipChecks').onclick=()=>step(article.checks.length)
- step(0)
+  $('skipChecks').onclick=()=>reveal()
+ step(state.index,true)
+ if(state.answers[state.index]!=null)host.querySelectorAll('button')[state.answers[state.index]].onclick()
+ if(state.position){
+  const [k,f]=state.position
+  if(blocks[k])window.scrollTo(0,top(blocks[k])+f*blocks[k].offsetHeight)
+ }
 }
 function lesson(l){
  const article=articles[l.id]
@@ -1225,11 +1283,11 @@ function lesson(l){
  }
  const responses=q.numeric?'<label>Enter a number<input id=checkpointNumber inputmode=decimal></label>'+btn('Check answer',()=>{const input=$('checkpointNumber'),v=numericAnswer(input.value);if(v===null)return input.focus();input.disabled=true;check(v,input)},'primary'):
  shuffle(q.a).map(a=>btn('<span>'+math(a)+'</span>',b=>check(a),'option')).join('')
- let text=`<div class="stack focus"><div class=spread>${btn('← Curriculum',()=>go(1),'plain')}<small>${esc(courses[C])}</small></div><div class="stack box"><small class=eyebrow>${esc(l.u)}</small><h1>${esc(l.name)}</h1>${article?articleBody(article):`<div class=prose>${math(l.body)}</div>${l.lab?`<div class=lab><div id=figure></div><input aria-label="Explore the model" id=slide type=range value=25 oninput="study.lab(study.library[${l.id}].lab)"></div>`:''}
+ let text=`<div class="stack focus"><div class=spread>${btn('← Curriculum',()=>go(1),'plain')}<small>${esc(courses[C])}</small></div><div class="stack box${article?' reading':''}"><small class=eyebrow>${esc(l.u)}</small><h1>${esc(l.name)}</h1>${article?articleBody(article):`<div class=prose>${math(l.body)}</div>${l.lab?`<div class=lab><div id=figure></div><input aria-label="Explore the model" id=slide type=range value=25 oninput="study.lab(study.library[${l.id}].lab)"></div>`:''}
  ${l.example?'<h2>Worked example</h2><div class=note>'+math(l.example)+'</div>':''}
  ${example?`<details><summary>Try a worked problem</summary><p>${math(example.p)}</p><details><summary>Show reasoning</summary>${math(example.e)}<p>Answer · ${math(example.a[0])}</p></details></details>`:''}`}</div>
  <section class="box stack" ${article?'id=articleEnd':''}><h2>Checkpoint</h2><div class=prose>${math(q.p)}</div>${responses}<div id=result role=status></div>${btn('Practice this lesson →',()=>begin(pick([l],8).sort((a,b)=>Number([q,example].includes(a))-Number([q,example].includes(b))).slice(0,6),'Practice'),'primary')}</section></div>`
- draw(text);let opened=Date.now();if(article)mountArticle(article,()=>opened=Date.now());if(l.lab)lab(l.lab)
+ draw(text);let opened=Date.now();if(article)mountArticle(article,()=>opened=Date.now(),l.id);if(l.lab)lab(l.lab)
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i;i--){let j=int(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
 
