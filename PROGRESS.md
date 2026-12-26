@@ -6,9 +6,9 @@ index.html is the complete, editable standalone app. No build or server is requi
 
 ## Interactive article pilot · December 25, 2026
 
-Systems of equations (SAT lesson 12) uses articles, articleBody and mountArticle. Blocks contain a heading, math paragraphs, step arrays and an optional graph initializer. Checks use prompt, choices, zero-based key and reasoning. Five ungraded checks replace one another and reset on reopening. Go to checkpoint skips them. The original checkpoint, saved completion and practice bank are unchanged.
+Systems of equations (SAT lesson 12) uses articles, articleBody and mountArticle. Blocks contain a heading, math paragraphs, step arrays and an optional graph initializer. Checks use prompt, choices, zero-based key and reasoning. Five ungraded checks replace one another. folio.v1 articles[12] now stores section-relative position, check index and choices. Retry clears only these choices. Go to checkpoint skips them. The original checkpoint, saved completion and practice bank are unchanged.
 
-Node with simulated DOM verified the three graph presets, intercept slider, five checks, checkpoint handoff and shortcut, and standard rendering for lesson 13. The graph uses a square SVG and equal axis units. Physical phone layout remains unverified.
+Refinement adds scoped reading styles, disguised systems, parameter cases and original SAT-style checks. Checked algebra and keys, including both exceptional parameter values. Node with simulated DOM verified position and answer recovery on reload, the three graph presets, intercept slider, five checks, checkpoint handoff and shortcut, and standard rendering for lesson 13. The graph uses a square SVG and equal axis units. Physical phone layout remains unverified.
 
 ## Question bank and attempts · December 25, 2026
 
