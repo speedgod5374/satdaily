@@ -4,6 +4,12 @@
 
 index.html is the complete, editable standalone app. No build or server is required. Open as a web page with JavaScript enabled. The app uses the Home, Practice, Review, Progress and Settings tabs from ee8a4180. Choose a course in the header. Home includes a study plan and All lessons. Practice opens adaptive sets, the set builder and timed assessments. Progress opens detailed analytics, including the all-course view. To move existing activity across file paths or origins, export in SAT Daily settings and restore in SAT Daily settings. Old backups contain SAT records only. Export a SAT Daily backup to include courses and new sessions. Browser storage does not sync across devices.
 
+## Interactive article pilot · December 25, 2026
+
+Systems of equations (SAT lesson 12) uses articles, articleBody and mountArticle. Blocks contain a heading, math paragraphs, step arrays and an optional graph initializer. Checks use prompt, choices, zero-based key and reasoning. Five ungraded checks replace one another and reset on reopening. Go to checkpoint skips them. The original checkpoint, saved completion and practice bank are unchanged.
+
+Node with simulated DOM verified the three graph presets, intercept slider, five checks, checkpoint handoff and shortcut, and standard rendering for lesson 13. The graph uses a square SVG and equal axis units. Physical phone layout remains unverified.
+
 ## Question bank and attempts · December 25, 2026
 
 The standalone bank combines bundled items with satnb_courses on startup. Use Settings → Add course → Import SAT Daily course JSON. Existing question arrays still work. A unit title supplies the domain. Its questions array can also contain objects like these:
