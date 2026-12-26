@@ -263,6 +263,35 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .math{max-width:100%;display:inline-block;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding:2px}
 @media(max-width:370px){.top:has(.course){gap:4px}.top .course:not(:last-child){font-size:14px}.top span{gap:4px;font-size:14px}}
 </style>
+<style id="refine">
+/* Visual refinement layer: presentation only. Delete this block to undo. */
+:root{--panel:#10142a;--panel-line:#ffffff1f;--panel-ink:#f4f6ff;--panel-muted:#a7aecd}
+:root[data-theme=dark]{--panel:#0a0e1c}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' fill='none' stroke='%236b73b8' stroke-opacity='.16'%3E%3Ccircle cx='420' cy='140' r='90'/%3E%3Ccircle cx='420' cy='140' r='170'/%3E%3Ccircle cx='420' cy='140' r='260'/%3E%3Cpath d='M160 140H560M420 0V400M236 324L560 0M420 140L273 55M330 140a90 90 0 0 1 26-64'/%3E%3C/svg%3E") no-repeat right -40px top -20px fixed}
+h1{font-weight:500;letter-spacing:-.035em}
+.box,.panel,.group,.card,.tiles>div{border-radius:18px;box-shadow:0 0 0 1px var(--line),0 1px 2px #14142a0a,0 18px 36px -28px #14142a59}
+.group{box-shadow:0 0 0 1px var(--line),0 18px 36px -28px #14142a59}
+button{border-radius:12px}button.go{box-shadow:inset 0 1px #ffffff40,0 10px 20px -14px var(--main)}
+.group button{border-radius:0;transition:background-color .2s,padding .2s}
+@media(hover:hover){.group button:hover{background:var(--soft)}.group button:hover>.i:last-child{transform:translateX(3px)}.units button:hover{transform:translateY(-3px)}}
+.group button>.i:last-child{transition:transform .2s}
+/* dark instrument panels: daily dial and streak rewards */
+.card:has(.dial),.card:has(.solids){background:var(--panel);color:var(--panel-ink);--ink:#f4f6ff;--muted:#a7aecd;--ctl:#ffffff30;--line:#ffffff1f;box-shadow:inset 0 0 0 1px var(--panel-line),0 24px 44px -28px #10142acc}
+.card:has(.dial){background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' fill='none' stroke='%236b73b8' stroke-opacity='.16'%3E%3Ccircle cx='420' cy='140' r='90'/%3E%3Ccircle cx='420' cy='140' r='170'/%3E%3Ccircle cx='420' cy='140' r='260'/%3E%3Cpath d='M160 140H560M420 0V400M236 324L560 0M420 140L273 55M330 140a90 90 0 0 1 26-64'/%3E%3C/svg%3E") no-repeat right -250px top -90px;padding:28px 20px}
+.card:has(.dial) .dial{width:220px}
+.dial line.lit{stroke:#7c9bff}
+.card:has(.solids) h2{color:var(--panel-ink)}
+/* floating dock */
+.card:has(.solids) .solids{color:#c9cfec}.card:has(.solids) svg.off{opacity:.5}.card:has(.solids) .solids line,.card:has(.solids) .solids path{filter:brightness(1.35)}
+@media(max-width:600px){body{background-image:none}}
+nav{background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:inset 0 0 0 1px var(--panel-line),0 18px 34px -16px #10142a99;border-radius:20px;max-width:22rem}
+nav button{color:var(--panel-muted);border-radius:14px}
+nav button[aria-current]{background:#fff;color:#10142a}
+@media(hover:hover){nav button:not([aria-current]):hover{color:#fff;background:#ffffff14}}
+.units button[aria-pressed=true]{box-shadow:0 12px 24px -18px var(--c,var(--main))}
+.info h2{line-height:1.15;letter-spacing:-.025em}
+@media(prefers-reduced-motion:no-preference){.cols>div>*{animation:rise .45s cubic-bezier(.22,1,.36,1) both}.cols>div>:nth-child(2){animation-delay:.05s}.cols>div>:nth-child(3){animation-delay:.1s}.cols>div>:nth-child(n+4){animation-delay:.15s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+</style>
 </head>
 <body><div id="warn" role="status"></div>
 <main id="m"></main>
