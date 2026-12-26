@@ -1,8 +1,8 @@
-# SAT Daily • SAT Daily upgrade
+# SAT Daily
 
 ## Resume here
 
-index.html is the complete, editable standalone app. No build or server is required. Open as a web page with JavaScript enabled. The original upload was left unchanged. To move existing activity across file paths or origins, export in SAT Daily settings and restore in SAT Daily settings. Old backups contain SAT records only. Export a SAT Daily backup to include courses and new sessions. Browser storage does not sync across devices.
+index.html is the complete, editable standalone app. No build or server is required. Open as a web page with JavaScript enabled. The app uses the Home, Practice, Review, Progress and Settings tabs from ee8a4180. Choose a course in the header. Home includes a study plan and All lessons. Practice opens adaptive sets, the set builder and timed assessments. Progress opens detailed analytics, including the all-course view. To move existing activity across file paths or origins, export in SAT Daily settings and restore in SAT Daily settings. Old backups contain SAT records only. Export a SAT Daily backup to include courses and new sessions. Browser storage does not sync across devices.
 
 ## Content inventory
 
@@ -18,17 +18,25 @@ Totals are 83 lessons, 342 fixed entries (290 distinct prompts) and 31 generator
 
 ## Code landmarks
 
-Search inside the final script. The CSS and first script bundle Allo and KaTeX 0.16.11. Do not rewrite the encoded assets. The last script is plain JavaScript.
+Search inside the final script. The CSS and first script bundle Geist (Google Fonts, OFL) and KaTeX 0.16.11. Do not rewrite the encoded assets. The last script is plain JavaScript.
 
-- Q, STEPS, PRECALC, LESSONS, MORE and LQ retain SAT Daily item order. The original application is embedded in classic() for its path, score tracking, settings and mocks.
+- Q, STEPS, PRECALC, LESSONS, MORE and LQ retain SAT Daily item order. The original application is the shell. courseModel maps lessons to original SAT topic indices or the selected course’s units. path, dash, show and navigation render the main tabs. window.study contains the expanded engine, with draw rendering secondary screens in #view.
 - add, block, lessonSet, applied and readingSets construct lessons. item uses the first choice as the key. Display order is shuffled. gen validates the solution and rejects ambiguous distractors. New generators must supply a numerical check.
 - Never reorder stored lesson IDs, question IDs, course indices or generator keys. Before adding built-in entries, migrate existing custom course indices and IDs or introduce permanent string IDs. Back up before testing changes.
 - satnb holds original SAT records. satnb_courses holds course JSON. folio.v1 contains attempts, completion, tests, active sessions, module queues and course scope. Progress is local. Avoid simultaneously editing in multiple tabs.
 - record schedules errors for the following day and correct responses after two days. Successive correct reviews double the interval up to 60 days. queue uses latest attempts. Mastery is the mean of per-skill correct counts divided by attempts with a minimum denominator of four. Coverage means lessons attempted. Checkpoints are excluded from speed calculations.
-- plan prioritizes due, weak and untouched lessons. pick and adjust select exercises. showQ and finish handle navigation, marking, handwritten work and wall-clock deadlines. fullSAT uses 27/27/22/22 questions with 32/32/35/35 minutes. Fixed modules, no scaled score or official adaptive routing. Classic estimates are unofficial.
+- plan prioritizes due, weak and untouched lessons. pick and adjust select exercises. showQ and finish handle navigation, marking, handwritten work and wall-clock deadlines. fullSAT uses 27/27/22/22 questions with 32/32/35/35 minutes. Fixed modules, no scaled score or official adaptive routing. Score estimates are unofficial.
 - analytics uses actual logs. Historic SAT summaries lack detailed timing and are used only for supported aggregates. A full backup restore replaces state, while original imports replace only satnb.
 
-## Verification completed
+## Restoration verification · December 25, 2026
+
+Compared the parent of 5280caf4 with the restored app in Chromium at 390 × 844 and 1280 × 850, using the same Geist font for both. The dial, topic grid, winding path, navigation, radial chart and calendar retained their measured positions. The course selector, plan and analytics links are additions. Empty radial segments no longer show a minimum score. Checked the original entrance and SVG drawing durations, dark mode, theme changes, SAT topic answers, calendar controls, course switching, persistence and diagnostic entry.
+
+The dial, streak, crystals, calendar and XP combine activity across courses. Topic accuracy, path mastery, and due counts use the selected course. Legacy satnb totals remain in place. New SAT answers use the shared folio.v1 log, including original topic rounds, diagnostics and mocks. A successful checkpoint or at least 60% in a completed lesson practice set advances the path. Older satnb-only backups still restore just those records.
+
+Compared all 342 IDs, lesson and skill assignments, prompts and answer arrays with the upgraded app. Verified 31 generator registrations, all 83 lesson views at phone width, a slider and checkpoint, handwriting, custom and adaptive practice, due review, timed recovery and submission, accelerated transitions across all four SAT modules, analytics, course creation and both restore formats. Physical iPhone Safari remains untested.
+
+## Earlier upgrade verification
 
 Chromium desktop 1280 × 850 and mobile viewport 390 × 844. Checked all lesson widths and fixed question KaTeX rendering, skill coverage, 31,000 generated variants, lesson checkpoints, practice feedback, scratchpad strokes, review due and resolution, timed flag and reload, expiry and grading, full test transitions with 98 distinct prompts, integer input grading, adaptive completion, analytics, creation and reload of custom courses, both backup formats and classic diagnostic rendering. Full-test transitions were accelerated. Physical iOS Safari was not tested.
 
