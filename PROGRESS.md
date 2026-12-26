@@ -4,6 +4,23 @@
 
 index.html is the complete, editable standalone app. No build or server is required. Open as a web page with JavaScript enabled. The app uses the Home, Practice, Review, Progress and Settings tabs from ee8a4180. Choose a course in the header. Home includes a study plan and All lessons. Practice opens adaptive sets, the set builder and timed assessments. Progress opens detailed analytics, including the all-course view. To move existing activity across file paths or origins, export in SAT Daily settings and restore in SAT Daily settings. Old backups contain SAT records only. Export a SAT Daily backup to include courses and new sessions. Browser storage does not sync across devices.
 
+## Question bank and attempts · December 25, 2026
+
+The standalone bank combines bundled items with satnb_courses on startup. Use Settings → Add course → Import SAT Daily course JSON. Existing question arrays still work. A unit title supplies the domain. Its questions array can also contain objects like these:
+
+```json
+[
+  {"prompt":"Solve $2x=5$.","skill":"Equations","difficulty":2,"answer":2.5,"explanation":"Divide by two.","hints":["Isolate $x$."],"methods":["Check by substitution."]},
+  {"prompt":"Which number is even?","skill":"Parity","difficulty":1,"choices":["3","4"],"answer":"4","explanation":"4 is divisible by 2."}
+]
+```
+
+Use difficulty 1–3, a matching string answer for choices or a finite number for numeric entry (decimal, exact numeric equality). Hints and methods are optional string arrays. questionData normalizes fixed, generated and imported questions. Keep course and question order stable. Full backups include the custom bank.
+
+showQ replaces the current question on Next. Untimed practice saves revealed hints and shows methods after checking. folio.v1 log entries include id, ok, answer, seconds, hintsUsed (count) and timestamp (Unix milliseconds at grading, submission for timed sets). Old entries remain unchanged. Fixed a pipe delimiter inside absolute-value notation that shifted the sine/cosine lesson's question and skill fields. Existing saved snapshots retain their original text.
+
+Targeted Node checks with simulated DOM/storage covered 342 distinct fixed IDs, 31 generators, mixed course formats, old session resume, sequential practice, hints across reload, numerical and choice grading, checkpoint, review and timed submission. No live browser check for this update.
+
 ## Content inventory
 
 | Course | Lessons | Fixed entries | Generator registrations |
