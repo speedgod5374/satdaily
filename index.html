@@ -590,13 +590,17 @@ function addScore(next){screen('Your score','Slide to set each section.');const 
  btn('Save score',()=>{push();next()},'go');btn('Save and add another',()=>{push();addScore(next)})}
 function goals(next){const l=(S.scores||[]).slice(-1)[0];screen('Your goal','What are you aiming for?');const t=slider('Target total',S.target||Math.min(1600,l?l.m+l.r+150:1200),400,1600),d=dateBox('Next test date (optional)');d.value=S.date||'';
  const back=typeof next=='function';btn(back?'Save':'Start studying',()=>{S.target=+t.value;S.date=d.value;S.onboarded=true;save();back?next():show('Home')},'go')}
-function diag(){const set=[...ids.filter(i=>i<20&&i%2==0),...ids.filter(i=>i>=20&&i<30)],st=set.map(i=>({sel:null,cut:[],order:mix(Q[i][2])})),t0=Date.now();let k=0;
- const finish=()=>{const hit=[0,0];set.forEach((i,j)=>{if(st[j].sel===Q[i][2][0])hit[i<20?0:1]++;study.satAnswer(i,st[j].sel??null,0,'SAT check')});study.save()
+function trackTime(state,end=Infinity){
+ const start=Date.now()
+ return ()=>{state.sec=(state.sec||0)+Math.max(0,Math.min(end,Date.now())-start)/1000}
+}
+function diag(){const set=[...ids.filter(i=>i<20&&i%2==0),...ids.filter(i=>i>=20&&i<30)],st=set.map(i=>({sel:null,cut:[],order:mix(Q[i][2])})),t0=Date.now();let k=0,stop=()=>{};
+ const finish=()=>{const hit=[0,0];set.forEach((i,j)=>{if(st[j].sel===Q[i][2][0])hit[i<20?0:1]++;study.satAnswer(i,st[j].sel??null,st[j].sec||0,'SAT check')});study.save()
   const m=est(hit[0]/10),r=est(hit[1]/10);(S.scores=S.scores||[]).push({d:day(),type:'Diagnostic',m,r});save();
   screen('Starting point','A very rough estimate from 20 short questions, not a real SAT score. Take a Bluebook practice test for that.');el('div',m+r,'big');el('div','Math '+m+', Reading & Writing '+r,'box');btn('Set my goal',goals,'go');btn('Home',()=>show('Home'))};
- const review=()=>{header(['Algebra'],welcome,t0);$('m').querySelectorAll('.sec,.bar:nth-of-type(2),.panel').forEach(e=>e.remove());el('h1','Check your work');const g=el('div','','grid');
+ const review=()=>{stop();header(['Algebra'],welcome,t0);$('m').querySelectorAll('.sec,.bar:nth-of-type(2),.panel').forEach(e=>e.remove());el('h1','Check your work');const g=el('div','','grid');
   set.forEach((i,j)=>{node(g,'button',st[j].sel?'done':'',String(j+1));const c=g.lastChild;if(st[j].mark){c.insertAdjacentHTML('beforeend',ic('mark'));c.setAttribute('aria-label',(j+1)+', marked')}c.onclick=()=>{k=j;draw()}});el('p','Filled numbers are answered.');btn('Submit',finish,'go')};
- const draw=()=>{const q=Q[set[k]];header(q,()=>S.onboarded?show('Home'):welcome(),t0);question(q,k+1,st[k].order,st[k]);
+ const draw=()=>{stop();stop=trackTime(st[k]);const q=Q[set[k]];header(q,()=>S.onboarded?show('Home'):welcome(),t0);question(q,k+1,st[k].order,st[k]);
   const f=el('div','','foot');const b=node(f,'button','','Back');b.disabled=!k;b.onclick=()=>{k--;draw()};const m=node(f,'button','',(k+1)+' of '+set.length);m.insertAdjacentHTML('beforeend',ic('up'));m.onclick=review;node(f,'button','go','Next').onclick=()=>{if(++k==set.length){k--;review()}else draw()};tex()};
  draw()}
 function scorePanel(to){const box=node(to,'div','card'),all=S.scores||[],DAY=864e5,T=d=>new Date(d+'T12:00').getTime(),fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -715,16 +719,18 @@ const MODS=[['Reading & Writing',1,27,32],['Reading & Writing',2,27,32],['Math',
 function newMock(){const take=(math,n)=>mix(ids.filter(i=>isMath(Q[i][0])==math)).sort((a,b)=>!!S[a]-!!S[b]).slice(0,n),rw=take(false,54),m=take(true,44);
  S.mock={m:0,k:0,end:0,sets:[rw.slice(0,27),rw.slice(27),m.slice(0,22),m.slice(22)].map(set=>set.map(i=>({i,sel:null,cut:[],order:mix(Q[i][2])})))};save();intro()}
 function intro(){const M=S.mock,[name,no,n,min]=MODS[M.m];if(M.end)return ask();screen(name+', module '+no,n+' questions, '+min+' minutes'+(M.m==2?'. Take a 10-minute break first if you like.':''));btn('Start module',()=>{M.end=Date.now()+min*6e4;M.k=0;save();ask()},'go');btn('Save and leave',()=>show('Practice'))}
-function ask(){const M=S.mock;if(Date.now()>=M.end)return nextModule();const set=M.sets[M.m],st=set[M.k],q=Q[st.i];
- header(q,()=>{save();show('Practice')},Date.now());const bar=$('m').querySelector('.bar'),old=bar.lastChild;old.remove();const tm=node(bar,'button','');
+let stopMock=()=>{}
+function pauseMock(){stopMock();stopMock=()=>{}}
+function ask(){pauseMock();const M=S.mock;if(Date.now()>=M.end)return nextModule();const set=M.sets[M.m],st=set[M.k],q=Q[st.i];stopMock=trackTime(st,M.end);
+ header(q,()=>{pauseMock();save();show('Practice')},Date.now());const bar=$('m').querySelector('.bar'),old=bar.lastChild;old.remove();const tm=node(bar,'button','');
  const tick=()=>{const x=Math.max(0,Math.ceil((M.end-Date.now())/1000));tm.textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');return x};tick();const id=setInterval(()=>{if(!tm.isConnected||S.mock!==M)return clearInterval(id);if(!tick()){clearInterval(id);nextModule()}},500);
  question(q,M.k+1,st.order,st,save);const f=el('div','','foot'),b=node(f,'button','','Back');b.disabled=!M.k;b.onclick=()=>{M.k--;save();ask()};
  const mid=node(f,'button','',(M.k+1)+' of '+set.length);mid.insertAdjacentHTML('beforeend',ic('up'));mid.onclick=check;
  node(f,'button','go','Next').onclick=()=>{if(M.k==set.length-1)check();else{M.k++;save();ask()}};tex()}
-function check(){const M=S.mock,set=M.sets[M.m];save();screen('Check your work',set.filter(x=>x.sel).length+' of '+set.length+' answered');const g=el('div','','grid');
+function check(){pauseMock();const M=S.mock,set=M.sets[M.m];save();screen('Check your work',set.filter(x=>x.sel).length+' of '+set.length+' answered');const g=el('div','','grid');
  set.forEach((st,j)=>{const b=node(g,'button',st.sel?'done':'',String(j+1));if(st.mark){b.insertAdjacentHTML('beforeend',ic('mark'));b.setAttribute('aria-label',(j+1)+', marked')}b.onclick=()=>{M.k=j;ask()}});btn('Submit module',nextModule,'go')}
-function nextModule(){const M=S.mock;M.m++;M.end=0;M.k=0;if(M.m<4){save();return intro()}
- const sum=[0,0];M.sets.forEach((set,m)=>set.forEach(st=>{if(st.sel===Q[st.i][2][0])sum[m<2?1:0]++;study.satAnswer(st.i,st.sel??null,0,'SAT mock')}));study.save()
+function nextModule(){pauseMock();const M=S.mock;M.m++;M.end=0;M.k=0;if(M.m<4){save();return intro()}
+ const sum=[0,0];M.sets.forEach((set,m)=>set.forEach(st=>{if(st.sel===Q[st.i][2][0])sum[m<2?1:0]++;study.satAnswer(st.i,st.sel??null,st.sec||0,'SAT mock')}));study.save()
  const math=est(sum[0]/44),rw=est(sum[1]/54);(S.scores=S.scores||[]).push({d:day(),type:'Mock',m:math,r:rw});delete S.mock;save();
  screen('Test complete','An estimate, not an official SAT score. Missed questions are in Review.');el('div',math+rw,'big');el('div','Math '+math+' ('+sum[0]+' of 44), Reading & Writing '+rw+' ('+sum[1]+' of 54)','box');btn('See progress',()=>show('Progress'),'go')}
 function testCards(){const a=el('div','','card');a.innerHTML='<h2>Full practice test</h2><p>98 questions, 4 timed modules</p>';
@@ -794,9 +800,14 @@ const courses=['Digital SAT','Honors Precalculus','AP Calculus AB','AP Calculus 
 function add(c,u,name,body,example,lab='',skills=['Concept','Application']){
  const l={c,u,name,body,example,lab,skills,id:library.length};library.push(l);return l
 }
-function item(l,s,d,p,a,e,id){
+// Compact session schema. l/s resolve domain and skill through the lesson.
+function questionData(l,s,d,p,a,e,id,{hints=[],methods=[],numeric=false}={}){
  if(new Set(a).size!==a.length||!p||!a.length)throw Error(p)
- let q={l:l.id,s,d,p,a,e,id:id||'q'+items.length};items.push(q);return q
+ return {l:l.id,s,d,p,a,e,id,domain:l.u,skill:l.skills[s],hints,methods,numeric}
+}
+function item(l,s,d,p,a,e,id,options){
+ const q=questionData(l,s,d,p,a,e,id||'q'+items.length,options)
+ items.push(q);return q
 }
 const satSkills=['Isolate a variable|Read slope','Find an intercept|Reverse an inequality','Find roots|Read a vertex','Expand a square|Count roots','Percent change|Center of data','Simple probability|Unit rates','Right triangles|Angles and area','Trig ratios|Circle centers','Context clues|Word choice','Contrast|Sequence and examples','Agreement|Clause boundaries','Modifiers|Pronouns and parallelism','Substitution|Elimination and solutions','Model costs|Interpret rates','Evaluate|Compose and transform','Exponent laws|Simplify radicals','Proportions|Convert units','Compare summaries|Estimate from samples','Plane area|Solid volume','Angle pairs|Scale and radians','Infer a conclusion|Evaluate evidence','Identify purpose|Trace structure','Time markers|Sequence of events','Possession|Set off phrases']
 LESSONS.forEach(([n,b,x],i)=>add(0,i===9?units[5]:i===20?units[7]:units[[0,1,2,3,4,6][LU[i]]],i===9?'Transitions and logic':i===8?'Words in context':n,b.join(' '),x,[0,1,13].includes(i)?'line':[2,3].includes(i)?'quad':'',satSkills[i].split('|')))
@@ -805,7 +816,7 @@ Q.forEach(([t,p,a,e],i)=>{
  let k=LQ.findIndex(v=>v.includes(i))
  if(i>=102)k=[8,8,20,21,10,11,10,9][i-102]
  if(i<54)k=({2:12,22:20,24:20,30:8,31:8,32:8,33:20,34:20,35:20,36:21,40:10,41:10,42:23,43:22,44:23,48:23,49:10,50:12})[i]??k
- item(library[k],+[1,4,7,9,11,12,14,16,17,19,21,26,27,28,31,32,34,35,38,39,41,45,47,50,51,52,53,55,57,59,60,64,65,68,69,71,73,75,77,79,80,83,85,88,89,91,92,95,97,100,101,103,104,107,108].includes(i),i>=30&&i<=53?3:i<20?1:2,p,a,STEPS[i].join(' ')||e||extra[i-102],'sat'+i)
+ item(library[k],+[1,4,7,9,11,12,14,16,17,19,21,26,27,28,31,32,34,35,38,39,41,45,47,50,51,52,53,55,57,59,60,64,65,68,69,71,73,75,77,79,80,83,85,88,89,91,92,95,97,100,101,103,104,107,108].includes(i),i>=30&&i<=53?3:i<20?1:2,p,a,STEPS[i].join(' ')||e||extra[i-102],'sat'+i,i===0?{hints:['Subtract $7$ from both sides.'],methods:['Substitute each choice for $x$. Only $3(5)+7=22$ works.']}:undefined)
 })
 function block(c,u,n,b,x,lab,rows,sk){
  const l=add(c,u,n,b,x,lab,sk)
@@ -824,7 +835,7 @@ function gen(l,skill,fn){
  let delta=Math.max(1,Math.floor(Math.abs(y)/10))
  let choices=[y,y+delta,y-delta,y+2*delta].map(String)
  if(choices.slice(1).some(z=>check(+z)))throw Error(p+' ambiguous')
- return {l:l.id,s:skill,d,p,a:choices,e,id:'g'+key+'-'+[a,b,x,d].join('-')}
+ return questionData(l,skill,d,p,choices,e,'g'+key+'-'+[a,b,x,d].join('-'))
  }
  make.push({l:l.id,s:skill,produce})
 }
@@ -844,7 +855,7 @@ function lessonSet(c,U,rows){
  })
 }
 lessonSet(1,pc,String.raw`
-3|Graphing sine and cosine|sin|Start with the midline. For $A\sin(B(x-h))+k$, measure a distance of $|A|$ above and below $k$. Set the inside equal to 0, then advance by a quarter of the period each time.|For $2\sin(2x)+1$ the period is $\pi$. At $0,\pi/4,\pi/2,3\pi/4,\pi$ the heights are 1, 3, 1, −1, 1.|Midline of $3\cos x-4$?|$y=-4$|$y=3$|$y=4$|The outside addition shifts every point down four.|Quarter-period of $\sin(4x)$?|$\pi/8$|$\pi/2$|$\pi/4$|Divide $2\pi/4$ by four again.|Find the midline~Place key points
+3|Graphing sine and cosine|sin|Start with the midline. For $A\sin(B(x-h))+k$, measure a distance of $\lvert A\rvert$ above and below $k$. Set the inside equal to 0, then advance by a quarter of the period each time.|For $2\sin(2x)+1$ the period is $\pi$. At $0,\pi/4,\pi/2,3\pi/4,\pi$ the heights are 1, 3, 1, −1, 1.|Midline of $3\cos x-4$?|$y=-4$|$y=3$|$y=4$|The outside addition shifts every point down four.|Quarter-period of $\sin(4x)$?|$\pi/8$|$\pi/2$|$\pi/4$|Divide $2\pi/4$ by four again.|Find the midline~Place key points
 3|Secant and cosecant|csc|Sketch the denominator first. A zero of sine becomes a vertical asymptote of cosecant. At a peak or trough, taking the reciprocal keeps the sign. Draw each branch away from zero.|For $2\csc(x-\pi/2)$ set $x-\pi/2=0$ to get $x=\pi/2$. At $x=0$ the angle is $-\pi/2$, so the height is −2.|First positive asymptote of $\sec x$?|$\pi/2$|$\pi$|$2\pi$|Cosine first reaches zero at a quarter turn.|Value of $3\csc(2x)$ at $x=\pi/4$?|3|1/3|Undefined|Double the input. Sine of a quarter turn is 1, then multiply the reciprocal by 3.|Locate asymptotes~Evaluate branches
 3|Tangent and cotangent|tan|Tangent is sine divided by cosine. Cotangent reverses that ratio. Both repeat after a half turn because both signs reverse. Locate zeros of the denominator before drawing a branch.|For $\tan(2x)$ solve $2x=\pm\pi/2$. The branch between $-\pi/4$ and $\pi/4$ rises through zero.|Period of $\cot(3x)$?|$\pi/3$|$2\pi/3$|$3\pi$|Divide the parent period by 3.|Where is $\tan(x+\pi/2)$ undefined?|0|$\pi/2$|$\pi/4$|At zero the inside angle makes cosine zero.|Period~Phase shift
 3|Inverse trig and equations|circle|A horizontal line can meet a wave many times. An inverse needs one output, so arccos uses the upper semicircle, where each horizontal coordinate occurs once. For an equation, recover the other angles too.|For $\cos x=-1/2$ the principal angle is $2\pi/3$. Reflect across the horizontal axis to find $4\pi/3$ in the same turn.|$\arccos(0)$ equals what?|$\pi/2$|$3\pi/2$|0|Only the first vertical intercept lies in the principal interval.|Second solution to $\sin x=1/2$ in one positive turn after $\pi/6$?|$5\pi/6$|$7\pi/6$|$11\pi/6$|Reflect across the vertical axis to preserve height.|Principal value~Recover solutions
@@ -990,6 +1001,7 @@ const readingSets=[
 readingSets.forEach(([name,u,body,ex,questions])=>{let l=add(0,units[u],name,body,ex,'',['Identify the claim','Evaluate support']);questions.forEach(([p,a,b,c,d,e],i)=>item(l,i%2,i<2?2:3,p,[a,b,c,d],e))})
 
 ;['Composition and domain|Find an inverse','Zeros and end behavior|Vertical asymptotes','Logarithm rules|Solve exponentials','Unit circle and cycles|Convert angle units'].forEach((s,i)=>library[24+i].skills=s.split('|'))
+for(const q of items)q.skill=library[q.l].skills[q.s]
 library[45].body+=' For a constant solution, substitute it back into the original equation.'
 library[58].body=library[45].body
 for(const q of items)if(q.p.includes("Which solves")&&q.p.includes("y(0)=4"))q.e='At zero the exponential is 1. Differentiating gives the negative of the original function.'
@@ -1001,10 +1013,28 @@ function read(k,v){try{return JSON.parse(localStorage.getItem(k))??v}catch{retur
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{$('warn').innerText='Storage unavailable. Export a backup before closing.'}}
 let custom=read('satnb_courses',[]),D=read('folio.v1',{log:[],done:{},course:-1,tests:[]}),C=D.course,page=0,timer,handlers=[],current=-1
 function save(){D.course=C;put('folio.v1',D)}
-function valid(o){return typeof o?.name==='string'&&o.name.trim()&&Array.isArray(o.units)&&o.units.length&&o.units.every(u=>typeof u.title==='string'&&Array.isArray(u.points)&&u.points.every(x=>typeof x==='string')&&Array.isArray(u.questions)&&u.questions.length&&u.questions.every(q=>typeof q[0]==='string'&&Array.isArray(q[1])&&q[1].length>=2&&q[1].every(x=>typeof x==='string'&&x.trim())&&new Set(q[1]).size===q[1].length))}
+const nonempty=x=>typeof x==='string'&&x.trim().length>0
+const strings=x=>Array.isArray(x)&&x.every(nonempty)
+function validQuestion(q){
+ if(Array.isArray(q))return typeof q[0]==='string'&&strings(q[1])&&q[1].length>=2&&new Set(q[1]).size===q[1].length
+ if(!nonempty(q?.prompt)||!nonempty(q.explanation)||!nonempty(q.skill)||![1,2,3].includes(q.difficulty)||
+    !strings(q.hints??[])||!strings(q.methods??[]))return false
+ if(q.choices===undefined)return Number.isFinite(q.answer)
+ return strings(q.choices)&&q.choices.length>=2&&new Set(q.choices).size===q.choices.length&&q.choices.includes(q.answer)
+}
+function valid(o){return typeof o?.name==='string'&&o.name.trim()&&Array.isArray(o.units)&&o.units.length&&o.units.every(u=>typeof u.title==='string'&&Array.isArray(u.points)&&u.points.every(x=>typeof x==='string')&&Array.isArray(u.questions)&&u.questions.length&&u.questions.every(validQuestion))}
 function enroll(o){
  const c=courses.push(o.name)-1
- o.units.forEach(u=>{let l=add(c,u.title,u.lesson||u.title,u.points.join(' '),u.example||'',[''][0],['Practice']);u.questions.forEach(([p,a,e])=>item(l,0,2,p,a,e||u.points.join(' ')))})
+ o.units.forEach(u=>{
+  const skills=[...new Set(u.questions.map(q=>Array.isArray(q)?'Practice':q.skill))]
+  const l=add(c,u.title,u.lesson||u.title,u.points.join(' '),u.example||'','',skills)
+  u.questions.forEach(q=>{
+   if(Array.isArray(q))return item(l,skills.indexOf('Practice'),2,q[0],q[1],q[2]||u.points.join(' '))
+   const a=[String(q.answer),...(q.choices||[]).filter(x=>x!==q.answer)]
+   item(l,skills.indexOf(q.skill),q.difficulty,q.prompt,a,q.explanation,undefined,
+    {numeric:!q.choices,hints:q.hints??[],methods:q.methods??[]})
+  })
+ })
 }
 custom.filter(valid).forEach(enroll)
 if(!courses[C])C=0
@@ -1108,15 +1138,18 @@ function lesson(l){
  tick();page=1;C=l.c;save();handlers=[]
  const pool=items.filter(q=>q.l===l.id),q=pool.filter((_,i)=>i!==1)[D.log.filter(x=>x.l===l.id&&x.mode==='Checkpoint').length%Math.max(1,pool.length-1)]
  let example=pool.length>1?pool[1]:null
+ const check=(a,b)=>{if(a==null)return
+ if($('result').textContent)return
+ let ok=a===q.a[0];b.classList.add(ok?'right':'wrong');record(q,a,(Date.now()-opened)/1000,'Checkpoint')
+ $('result').innerHTML=(ok?'Correct. ':'Answer · '+math(q.a[0])+'<br>')+explanation(q)
+ feedback(ok);D.done[l.id]=ok||D.done[l.id];save();$('result').scrollIntoView({block:'nearest'})
+ }
+ const responses=q.numeric?'<label>Enter a number<input id=checkpointNumber inputmode=decimal></label>'+btn('Check answer',()=>{const input=$('checkpointNumber'),v=numericAnswer(input.value);if(v===null)return input.focus();input.disabled=true;check(v,input)},'primary'):
+ shuffle(q.a).map(a=>btn('<span>'+math(a)+'</span>',b=>check(a),'option')).join('')
  let text=`<div class="stack focus"><div class=spread>${btn('← Curriculum',()=>go(1),'plain')}<small>${esc(courses[C])}</small></div><div class="stack box"><small class=eyebrow>${esc(l.u)}</small><h1>${esc(l.name)}</h1><div class=prose>${math(l.body)}</div>${l.lab?`<div class=lab><div id=figure></div><input aria-label="Explore the model" id=slide type=range value=25 oninput="study.lab(study.library[${l.id}].lab)"></div>`:''}
  ${l.example?'<h2>Worked example</h2><div class=note>'+math(l.example)+'</div>':''}
  ${example?`<details><summary>Try a worked problem</summary><p>${math(example.p)}</p><details><summary>Show reasoning</summary>${math(example.e)}<p>Answer · ${math(example.a[0])}</p></details></details>`:''}</div>
- <section class="box stack"><h2>Checkpoint</h2><div class=prose>${math(q.p)}</div>${shuffle(q.a).map(a=>btn('<span>'+math(a)+'</span>',b=>{
- if($('result').textContent)return
- let ok=a===q.a[0];b.classList.add(ok?'right':'wrong');record(q,a,(Date.now()-opened)/1000,'Checkpoint')
- $('result').innerHTML=(ok?'Correct. ':'Answer · '+math(q.a[0])+'<br>')+math(q.e)
- feedback(ok);D.done[l.id]=ok||D.done[l.id];save();$('result').scrollIntoView({block:'nearest'})
- },'option')).join('')}<div id=result role=status></div>${btn('Practice this lesson →',()=>begin(pick([l],8).sort((a,b)=>Number([q,example].includes(a))-Number([q,example].includes(b))).slice(0,6),'Practice'),'primary')}</section></div>`
+ <section class="box stack"><h2>Checkpoint</h2><div class=prose>${math(q.p)}</div>${responses}<div id=result role=status></div>${btn('Practice this lesson →',()=>begin(pick([l],8).sort((a,b)=>Number([q,example].includes(a))-Number([q,example].includes(b))).slice(0,6),'Practice'),'primary')}</section></div>`
  draw(text);let opened=Date.now();if(l.lab)lab(l.lab)
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i;i--){let j=int(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1161,9 +1194,9 @@ function setup(timed){
 }
 function refresh(){$('topic').innerHTML=options([[-1,'All lessons'],...ls().filter(l=>$('unit').value==='-1'||l.u===$('unit').value).map(l=>[l.id,l.name])],-1);skills()}
 function skills(){$('skill').innerHTML=options([[-1,'All skills'],...(library[+$('topic').value]?.skills||[]).map((x,i)=>[i,x])],-1)}
-function record(q,answer,seconds,mode,test=null){
+function record(q,answer,seconds,mode,test=null,hintsUsed=0){
  let old=D.log.findLast(x=>x.id===q.id),ok=answer===q.a[0],interval=ok?Math.min(60,old?.ok?(old.date===day()?old.interval:old.interval*2):2):1
- let r={l:q.l,s:q.s,d:q.d,id:q.id,p:q.p,a:q.a,e:q.e,answer,ok,seconds:Math.round(seconds*10)/10,mode,date:day(),due:day(interval),interval,review:!!(old&&old.due<=day()),test}
+ let r={...questionData(library[q.l],q.s,q.d,q.p,q.a,q.e,q.id,q),timestamp:Date.now(),hintsUsed,answer,ok,seconds:Math.round(seconds*10)/10,mode,date:day(),due:day(interval),interval,review:!!(old&&old.due<=day()),test}
  D.log.push(r);return r
 }
 function fullSAT(){
@@ -1190,6 +1223,13 @@ let since=0
 function tick(){let r=D.run;if(r&&since){let a=r.set[r.k];if(!a.saved)a.sec+=Math.max(0,((r.end?Math.min(Date.now(),r.end):Date.now())-since)/1000);since=0;save()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)tick();else if(D.run&&$('prompt'))since=Date.now()})
 window.addEventListener('pagehide',tick)
+function explanation(q){
+ return math(q.e)+(q.methods||[]).map(m=>'<details><summary>Another method</summary>'+math(m)+'</details>').join('')
+}
+function numericAnswer(raw){
+ const v=raw.trim().replace('−','-')
+ return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v)&&Number.isFinite(+v)?String(+v):null
+}
 function showQ(){
  tick();handlers=[]
  const r=D.run,a=r.set[r.k],q=a.q,l=library[q.l],timed=!!r.end
@@ -1197,18 +1237,23 @@ function showQ(){
  function jump(i){tick();r.k=i;save();showQ()}
  function choose(x){if(!a.saved){a.answer=x;a.cut=a.cut.filter(v=>v!==x);save();paint()}}
  function paint(){
- if(timed&&C===0&&q.id.startsWith('g')&&r.k%2===0){
-  $('answers').innerHTML='<label>Enter an integer<input id="numeric" type="text" inputmode="decimal" autocomplete="off"></label>'
-  let input=$('numeric');input.value=a.raw??''
-  input.oninput=()=>{a.raw=input.value;let v=a.raw.trim().replace('−','-');a.answer=v&&Number.isInteger(Number(v))?String(Number(v)):v||null;save()}
+ if(q.numeric||timed&&C===0&&q.id.startsWith('g')&&r.k%2===0){
+  $('answers').innerHTML='<label>Enter '+(q.numeric?'a number':'an integer')+'<input id="numeric" type="text" inputmode="decimal" autocomplete="off"></label>'
+  let input=$('numeric');input.value=a.raw??'';input.disabled=!!a.saved
+  function sync(){if($('check'))$('check').disabled=a.answer==null}
+  input.oninput=()=>{a.raw=input.value;const v=numericAnswer(a.raw);a.answer=q.numeric||Number.isInteger(Number(v))?v:null;save();sync()}
+  sync()
   return
  }
  $('answers').innerHTML=a.order.map((x,i)=>`<div class=row>${btn(`<b>${'ABCD'.charAt(i)||i+1}</b><span>${math(x)}</span>`,()=>choose(x),'option '+(a.saved?x===q.a[0]?'right':x===a.answer?'wrong':'':a.answer===x?'active':a.cut.includes(x)?'cut':''),a.saved?'disabled':'aria-pressed="'+(a.answer===x)+'"')}${a.saved?'':btn('⊘',()=>{if(a.answer===x)a.answer=null;a.cut=a.cut.includes(x)?a.cut.filter(v=>v!==x):[...a.cut,x];save();paint()},'plain','aria-label="Eliminate choice '+(i+1)+'"')}</div>`).join('')
  if($('check'))$('check').disabled=!a.answer
  }
  let actions=timed?`<div class=spread>${btn('Previous',()=>jump(r.k-1),'',r.k?'':'disabled') }${btn('Submit',()=>{if(confirm('Submit now? '+r.set.filter(a=>!a.answer).length+' unanswered.'))finish()})}${r.k+1<r.set.length?btn('Next →',()=>jump(r.k+1),'primary'):''}</div><div class="row dots">${r.set.map((v,i)=>btn(i+1,()=>jump(i),(i===r.k?'primary':v.answer?'active':'')+(v.flag?' flag':''))).join('')}</div>
-`:a.saved?`<div class=note role=status><h3>${a.answer===q.a[0]?'Correct':'Answer · '+math(q.a[0])}</h3>${math(q.e)}<p>${btn('Study '+esc(l.name),()=>lesson(l),'plain')}</p></div>${btn(r.k+1===r.set.length?'See results':'Next question →',()=>r.k+1===r.set.length?finish():jump(r.k+1),'primary')}`:btn('Check answer',()=>{if(!a.answer)return;tick();record(q,a.answer,a.sec,r.mode,r.id);feedback(a.answer===q.a[0]);a.saved=true;adjust(r,a);save();showQ()},'primary','id=check')
- draw(`<div class="stack focus"><div class=spread>${btn('← Save & exit',()=>go(page),'plain')}<strong id=clock></strong>${btn(a.flag?'⚑ Flagged':'⚐ Flag',b=>{a.flag=!a.flag;b.textContent=a.flag?'⚑ Flagged':'⚐ Flag';save()})}</div><section class="box stack"><div class=spread><small>${esc(r.mode)} · ${r.k+1} / ${r.set.length}</small><small>${esc(l.u)}</small></div>${bar(r.k+1,r.set.length)}<div class=prose id=prompt>${math(q.p)}</div><div class=stack id=answers></div><div class=row>${btn('✎ Scratchpad',()=>{$('paper').hidden=!$('paper').hidden;if(!$('paper').hidden)pad(a)})}${C<4?'<a target="_blank" rel=noopener href="https://www.desmos.com/calculator">Desmos ↗</a>':''}</div><div id=paper hidden><canvas class=pad id=pad width=1400 height=600></canvas><div class=row>${btn('Undo',()=>{a.paths.pop();pad(a);save()})}${btn('Clear',()=>{a.paths=[];pad(a);save()})}</div></div>${actions}</section></div>`)
+`:a.saved?`<div class=note role=status><h3>${a.answer===q.a[0]?'Correct':'Answer · '+math(q.a[0])}</h3>${explanation(q)}<p>${btn('Study '+esc(l.name),()=>lesson(l),'plain')}</p></div>${btn(r.k+1===r.set.length?'See results':'Next question →',()=>r.k+1===r.set.length?finish():jump(r.k+1),'primary')}`:btn('Check answer',()=>{if(!a.answer)return;tick();record(q,a.answer,a.sec,r.mode,r.id,a.hintsUsed);feedback(a.answer===q.a[0]);a.saved=true;adjust(r,a);save();showQ()},'primary','id=check')
+ const count=a.hintsUsed||0
+ const help=timed?'':(q.hints||[]).slice(0,count).map(h=>'<div class=note>'+math(h)+'</div>').join('')+
+  (!a.saved&&count<q.hints?.length?btn('Show hint',()=>{a.hintsUsed=count+1;showQ()},'plain'):'')
+ draw(`<div class="stack focus"><div class=spread>${btn('← Save & exit',()=>go(page),'plain')}<strong id=clock></strong>${btn(a.flag?'⚑ Flagged':'⚐ Flag',b=>{a.flag=!a.flag;b.textContent=a.flag?'⚑ Flagged':'⚐ Flag';save()})}</div><section class="box stack"><div class=spread><small>${esc(r.mode)} · ${r.k+1} / ${r.set.length}</small><small>${esc(l.u)}</small></div>${bar(r.k+1,r.set.length)}<div class=prose id=prompt>${math(q.p)}</div>${help}<div class=stack id=answers></div><div class=row>${btn('✎ Scratchpad',()=>{$('paper').hidden=!$('paper').hidden;if(!$('paper').hidden)pad(a)})}${C<4?'<a target="_blank" rel=noopener href="https://www.desmos.com/calculator">Desmos ↗</a>':''}</div><div id=paper hidden><canvas class=pad id=pad width=1400 height=600></canvas><div class=row>${btn('Undo',()=>{a.paths.pop();pad(a);save()})}${btn('Clear',()=>{a.paths=[];pad(a);save()})}</div></div>${actions}</section></div>`)
  paint();since=Date.now()
  function clock(){let n=timed?Math.ceil((r.end-Date.now())/1000):Math.floor(a.sec+(a.saved||!since?0:(Date.now()-since)/1000));if(timed&&n<=0)return finish();$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
  timer=setInterval(clock,500);clock()
@@ -1237,7 +1282,7 @@ function finish(){
 }
 function results(rows){
  let w=rows.filter(q=>q.ok).length
- draw(panel('Session results',(rows.length?figure(w,rows.length):'')+metrics([['Correct',w+'/'+rows.length],['Accuracy',pct(w,rows.length)],['Review',rows.length-w]])+btn('Done',()=>show('Practice'),'primary'))+rows.map((q,i)=>`<details class=box><summary class="${q.ok?'right':'wrong'}">${i+1}. ${math(q.p)}</summary><p>Your answer · ${math(q.answer??'Skipped')}</p><p>Correct · ${math(q.a[0])}</p>${math(q.e)}<p>${btn('Open lesson',()=>lesson(library[q.l]),'plain')}</p></details>`).join(''))
+ draw(panel('Session results',(rows.length?figure(w,rows.length):'')+metrics([['Correct',w+'/'+rows.length],['Accuracy',pct(w,rows.length)],['Review',rows.length-w]])+btn('Done',()=>show('Practice'),'primary'))+rows.map((q,i)=>`<details class=box><summary class="${q.ok?'right':'wrong'}">${i+1}. ${math(q.p)}</summary><p>Your answer · ${math(q.answer??'Skipped')}</p><p>Correct · ${math(q.a[0])}</p>${explanation(q)}<p>${btn('Open lesson',()=>lesson(library[q.l]),'plain')}</p></details>`).join(''))
 }
 function analytics(){
  let a=events(),lessons=ls(),n=sum(lessons,l=>stats(l).n),w=sum(lessons,l=>stats(l).wins),seen=lessons.filter(l=>stats(l).n).length
@@ -1256,7 +1301,7 @@ function customForm(){page=5;handlers=[]
  addCustom({name:$('cname').value.trim(),units:[u]})
  },'primary')}<details><summary>Import SAT Daily course JSON</summary><textarea id=json placeholder="Paste course JSON"></textarea><p>${btn('Import',()=>{try{addCustom(JSON.parse($('json').value))}catch{alert('Check the JSON format.')}})}</p><pre style="white-space:pre-wrap">{"name":"Example","units":[{"title":"Unit 1","points":["Notes"],"questions":[["Question",["Correct","Other"],"Explanation"]]}]}</pre></details></div>`,'Add course')
 }
-function addCustom(o){if(!valid(o)||o.units.some(u=>!u.title.trim()||u.questions.some(q=>!q[0].trim())))return alert('Check the course name, unit and question fields. Use distinct answers.');custom.push(o);put('satnb_courses',custom);enroll(o);go(1,courses.length-1)}
+function addCustom(o){if(!valid(o)||o.units.some(u=>!u.title.trim()||u.questions.some(q=>Array.isArray(q)&&!q[0].trim())))return alert('Check the course name, unit and question fields. Use distinct answers.');custom.push(o);put('satnb_courses',custom);enroll(o);go(1,courses.length-1)}
 function backup(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({sat:S,custom,data:D})],{type:'application/json'}));a.download='SAT Daily-'+day()+'.json';a.click()
 }
