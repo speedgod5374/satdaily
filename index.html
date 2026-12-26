@@ -801,9 +801,26 @@ function add(c,u,name,body,example,lab='',skills=['Concept','Application']){
  const l={c,u,name,body,example,lab,skills,id:library.length};library.push(l);return l
 }
 // Compact session schema. l/s resolve domain and skill through the lesson.
+// Stable local keys; legacy mappings are provisional, not evidence of review.
+const mathCatalog={
+ Algebra:['Linear equations in one variable','Linear equations in two variables','Linear functions','Systems of two linear equations in two variables','Linear inequalities in one or two variables'],
+ 'Advanced Math':['Equivalent expressions','Nonlinear equations and systems','Nonlinear functions'],
+ 'Problem-Solving and Data Analysis':['Ratios, rates, proportional relationships and units','Percentages','One-variable data','Two-variable data','Probability and conditional probability','Inference and margin of error','Evaluating statistical claims'],
+ 'Geometry and Trigonometry':['Area and volume','Lines, angles and triangles','Right triangles and trigonometry','Circles']
+}
+function mathEvidence(l,s,d){
+ const key=({0:['A0','A2'],1:['A1','A4'],2:['M1','M2'],3:['M0','M1'],4:['P1','P2'],5:['P4','P0'],6:['G2',null],7:['G2','G3'],12:['A3','A3'],13:[null,'A2'],14:[null,null],15:['M0','M0'],16:['P0','P0'],17:['P2','P5'],18:['G0','G0'],19:['G1',null]})[l.id]
+ if(!key)return {}
+ const code=key[s]||null,domain=code?Object.keys(mathCatalog)['AMPG'.indexOf(code[0])]:null
+ return {academic:{version:1,code,domain,skill:domain?mathCatalog[domain][code[1]]:null,subskill:l.skills[s],mapping:code?'provisional':'unmapped',source:'unknown',sourceRef:null,status:'unreviewed',difficulty:d,difficultyBasis:'legacy'}}
+}
+function verifiedMath(q){
+ const m=q.academic
+ return !!(m?.code && m.mapping==='confirmed' && m.status==='verified' && ['original','official'].includes(m.source) && m.sourceRef && m.review?.answerChecked===true && m.review?.wordingChecked===true && m.review?.reviewer && m.review?.date && q.e && q.a?.length && new Set(q.a).size===q.a.length)
+}
 function questionData(l,s,d,p,a,e,id,{hints=[],methods=[],numeric=false}={}){
  if(new Set(a).size!==a.length||!p||!a.length)throw Error(p)
- return {l:l.id,s,d,p,a,e,id,domain:l.u,skill:l.skills[s],hints,methods,numeric}
+ return {...mathEvidence(l,s,d),l:l.id,s,d,p,a,e,id,domain:l.u,skill:l.skills[s],hints,methods,numeric}
 }
 function item(l,s,d,p,a,e,id,options){
  const q=questionData(l,s,d,p,a,e,id||'q'+items.length,options)
@@ -1333,7 +1350,7 @@ function refresh(){$('topic').innerHTML=options([[-1,'All lessons'],...ls().filt
 function skills(){$('skill').innerHTML=options([[-1,'All skills'],...(library[+$('topic').value]?.skills||[]).map((x,i)=>[i,x])],-1)}
 function record(q,answer,seconds,mode,test=null,hintsUsed=0){
  let old=D.log.findLast(x=>x.id===q.id),ok=answer===q.a[0],interval=ok?Math.min(60,old?.ok?(old.date===day()?old.interval:old.interval*2):2):1
- let r={...questionData(library[q.l],q.s,q.d,q.p,q.a,q.e,q.id,q),timestamp:Date.now(),hintsUsed,answer,ok,seconds:Math.round(seconds*10)/10,mode,date:day(),due:day(interval),interval,review:!!(old&&old.due<=day()),test}
+ let r={...questionData(library[q.l],q.s,q.d,q.p,q.a,q.e,q.id,q),...(q.academic?{academic:{...q.academic}}:{}),timestamp:Date.now(),hintsUsed,answer,ok,seconds:Math.round(seconds*10)/10,mode,date:day(),due:day(interval),interval,review:!!(old&&old.due<=day()),test}
  D.log.push(r);return r
 }
 function fullSAT(){
