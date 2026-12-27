@@ -1,0 +1,14 @@
+/* Shared tokens across both browsing contexts. Prism intentionally uses light appearance. */
+:root,:root[data-theme="light"]{
+ color-scheme:light;
+ --paper:#f4f5f8;--bg:#f4f5f8;--card:#fff;--ink:#252832;--muted:#626778;
+ --line:#e4e6ee;--ctl:#d8dae4;--main:#5955ab;--accent:#5955ab;--blue:#5955ab;
+ --indigo:#5c59c1;--soft:#f0eff9;--lav:#eeedf9;--good:#287655;--bad:#a94c4c;
+ --goodbg:#f0f8f3;--badbg:#fdf1f0;--success-ink:#287655;--success-fill:#f0f8f3;
+ --success-solid:#287655;--error-ink:#a94c4c;--error-fill:#fdf1f0;--error-solid:#a94c4c;
+ --radius:20px;--section-gap:18px;--prism-gutter:clamp(22px,4vw,58px);--prism-sidebar:216px;
+}
+html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:960px){:root{--prism-sidebar:182px}}
+@media(max-width:660px){:root{--prism-gutter:16px;--prism-sidebar:0px}}
+@media(max-width:360px){:root{--prism-gutter:12px}}

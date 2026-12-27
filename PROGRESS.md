@@ -80,3 +80,11 @@ Map remaining objectives against course descriptions and the student's local Hon
 - Browser-local data is preserved in place on GitHub Pages. Data from other origins can be transferred using Settings > Export backup and Restore backup. Export existing progress first before restoring a backup because restoration replaces local records.
 - Rebuild and test with `cd atlas && python -B build.py && node test.cjs`. The builder writes the root index.html and uses the checked-in font assets in the repository root.
 - Study durations are estimated. Confidence remains limited where distinct items or delayed reviews are scarce. No cross-device sync.
+
+## Prism production release
+
+- Ported the verified latest private Prism source (including shared light theme and square-root/open-book icons); retained full Atlas learning renderer and original persisted storage keys. Older Atlas source and question bank are retained; the root buildless app is now canonical.
+- Public dashboard derives its score and milestones from locally recorded practice tests only. No score or identifiable learner baseline is seeded. The existing learner profile and manually chosen study priorities are retained. Device-aware practice adapts its initial mix to a locally recorded score and then actual performance.
+- Existing Atlas scores, lesson completion, attempts, saved sets, review scheduling, scratchpad and custom courses remain on the same origin. A separate preview requires explicit export/restore; this does not silently merge histories.
+- Run `node prism-test.cjs` from the repository root. Regression tests cover synthetic learner preferences, migration idempotence, saved set isolation, adaptation, explanation checks and scratchpad.
+- Physical Safari and full timed SAT completion remain outstanding. No cross-device sync.

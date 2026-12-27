@@ -10,14 +10,10 @@ Generated questions are number variations of a small set of templates and need r
 
 Rebuild: `cd bank && python3 generate.py`
 
-## Atlas interface
+## Prism interface
 
-The current app includes personalized daily plans and skill evidence. Build and test from the repository root:
+The published app uses the Prism dashboard and the full learning engine in `study.html`. It is buildless: edit the root HTML, JavaScript and CSS directly. Run `node prism-test.cjs` for adaptive selection, migration, answer explanations and scratchpad regression checks.
 
-```sh
-cd atlas
-python -B build.py
-node test.cjs
-```
+Practice-test scores, study preferences and activity remain in local browser storage. Record a score from the dashboard or the learner profile. No personal baseline is included in the public source. Old Atlas source and builder are retained under `atlas/` for reference; do not run that builder over the Prism entry point.
 
-This regenerates the root index.html. Scores, preferences and practice history are kept in local browser storage. Use the Settings backup tools to transfer your data across browsers or hosting origins.
+GitHub Pages retains data on the same browser and origin. For a separate private preview, export a backup there and restore it under Study preferences → More settings → Progress & courses. Restore replaces local progress, so export existing records first.
