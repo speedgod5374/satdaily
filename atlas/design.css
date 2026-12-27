@@ -1,0 +1,597 @@
+:root,:root[data-theme=light]{--bg:white;--card:white;--ink:#23213c;--main:#5833bd;--soft:#f1edff;--line:#e5e4ef}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141425;--card:#201e34;--ink:#faf8ff;--main:#6844d1;--soft:#322956;--line:#403955}}
+body{font-weight:400}main:not(.focus){width:min(1080px,90%);max-width:none;padding:0 0 104px}
+h1,h2,.info h2{letter-spacing:-.025em}h2{font-size:23px}button,.card,.panel,.box,.group,.tiles>div,#view .box{box-shadow:none;border-radius:12px}
+.card,.box,.panel,.group,.tiles>div,#view .box{border:1px solid var(--line)}
+nav{position:static;width:min(1080px,90%);max-width:none;display:flex;align-items:center;justify-content:flex-end;border:none;box-shadow:none;background:var(--bg);gap:26px;padding:0;height:83px;backdrop-filter:none}
+body:has(nav:not([hidden])){display:flex;flex-direction:column}nav{order:-1}nav button,nav button[aria-current]{display:flex;width:auto;flex-direction:row;gap:7px;padding:0;background:transparent;color:var(--muted)}nav button[aria-current]{color:var(--accent)}nav button span{font-size:15px}
+nav:before{content:'SAT Daily';font-size:23px;letter-spacing:-1px;font-weight:700;margin-right:auto;color:var(--ink)}
+body[data-screen=Home]:has(.brand) nav:before{visibility:hidden}
+main>.brand{margin:-83px 0 0;height:83px;width:43%;position:relative}
+.brand .course{font-size:14px}.feature{min-height:296px;border-radius:17px}.feature .bloom{width:49%}.feature>div{width:51%}.feature h1{font-size:clamp(34px,3.6vw,46px);margin:12px 0}.feature p{margin-bottom:20px}.feature button{margin-top:8px}
+.summaryRow,.sectionLine,.goalRing,.subjectBanner,.pageTitle,.chapterTitle{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.summaryRow{padding:24px 0;border-bottom:1px solid var(--line)}.scoreBox{display:grid;grid-template-columns:1fr auto;gap:4px;border:0;padding:0;width:36%;text-align:left}.scoreBox strong{font-size:30px;grid-row:2}.scoreBox small{grid-row:2;grid-column:2;font-size:15px}.scoreLine{grid-column:1/-1;background:var(--line);height:7px;border-radius:5px;overflow:hidden}.scoreLine div{background:var(--main);height:100%}
+.goalRing svg{width:80px}.goalRing small,.streaks b{display:block}.streaks{text-align:right}.textAction,.backlink{width:auto;color:var(--accent);border:none;padding:0;min-height:36px;background:transparent}
+.sectionLine{margin:28px 0 12px}.sectionLine h2,.subjectBanner h2,.pageTitle h1{margin:0}
+.subjects,.overviewEnd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px}
+.tone0{--hue:#006bb7}.tone1{--hue:#b21961}.tone2{--hue:#087673}.tone3{--hue:#5531b9}
+.subjectBanner,.pageTitle,.group.modes button,.chapterTitle{background:var(--hue,#4926a4);color:white;border:none;text-align:left;padding:0 26px;min-height:152px;border-radius:14px;overflow:hidden}
+.subjectBanner div{padding:18px 0}.subjectBanner span{display:block;font-weight:400;margin:6px 0 17px}.subjectBanner b{font-size:14px}.motif{width:36%;max-height:150px;transition:transform .5s}.subjectBanner:hover .motif{transform:rotate(6deg) scale(1.06)}
+.overviewEnd .group,.group:not(.modes){border-width:1px 0;border-radius:0}.seq{color:var(--accent)}.weekPlot{display:flex;align-items:end;justify-content:space-around;height:149px;border-top:1px solid var(--line)}.weekPlot div{text-align:center;width:12%}.weekPlot i{display:block;margin:4px auto;width:78%;background:var(--main);border-radius:4px}
+.pageTitle{justify-content:flex-start;min-height:126px}.pageTitle .motif{margin-left:auto;height:122px}.pageTitle .course{background:white;color:#292049;border-radius:7px;padding:6px 10px;margin-left:12px}
+.modes,.topicList{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border:none}.group.modes button{display:flex;flex-direction:column;align-items:start;gap:6px;padding:18px}.modes button .motif{height:83px;align-self:end}.modes .i{display:none}.topicList{grid-template-columns:1fr 1fr;gap:0 22px}
+.group button{padding:18px 12px}.group button:hover,#view .list:hover{background:var(--soft)}.group.modes button:hover{background:var(--hue);filter:brightness(1.09)}
+.tiles{margin:20px 0;gap:14px}.tiles>div{background:var(--soft);border:none}.tiles b{font-weight:700;color:var(--accent)}
+#view .focus{max-width:760px}#view .reader,#view .taskSheet{padding:0;border:none}#view .chapterTitle{padding:20px 28px;margin:0 0 16px}.chapterTitle .motif{max-height:124px}.chapterTitle .eyebrow{color:white!important}#view .chapterTitle h1{font-size:clamp(26px,3vw,38px);color:white;margin:6px 0}#view .reader .prose,#view #prompt{font-size:19px;line-height:1.7}#view .reader .note{border-left:4px solid var(--accent);padding:20px;background:var(--soft)}
+#view .taskSheet>.spread{background:var(--soft);padding:12px 16px;border-radius:8px}#view .taskSheet>.spread small{font-weight:700;color:var(--accent)}#view #prompt{margin:16px 0}#view #answers button.option{min-height:60px;border-radius:10px;padding:14px}#view .list{padding:16px 8px}#view header{border-bottom:2px solid var(--main);padding-bottom:20px}
+body[data-screen=Settings] main:not(.focus){max-width:740px}.backlink{margin:8px 0}.cols{margin-top:24px}.cols .units{grid-template-columns:1fr 1fr}.cols .map{max-width:410px;margin:auto}.cols .card:has(.map){background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/18px 18px}
+@media(max-width:900px){
+nav{gap:14px}.brand{max-width:37%}.brand .course{max-width:41%}
+}
+@media(max-width:800px){
+nav{position:fixed;bottom:0;left:0;right:0;width:100%;display:grid;height:auto;gap:2px;border-top:1px solid var(--line);border-radius:0;padding:6px 5px max(8px,env(safe-area-inset-bottom))}nav:before{display:none}nav button,nav button[aria-current]{flex-direction:column;gap:3px}nav button span{font-size:11px}
+main:not(.focus){padding-top:16px}main>.brand{margin:0 0 16px;max-width:none;width:100%;height:36px}.brand .course{max-width:50%}.sectionLine h2{font-size:21px}.textAction{font-size:14px}
+.feature{display:flex;min-height:0}.feature>div{padding:22px}.feature h1{font-size:29px}.summaryRow{flex-wrap:wrap}.scoreBox{width:100%}.goalRing svg{width:62px}.streaks,.goalRing{font-size:14px}.goalRing{gap:7px}.subjects,.overviewEnd{gap:12px}
+.pageTitle{flex-wrap:wrap;position:relative;display:block;padding:18px;min-height:106px}.pageTitle h1{font-size:28px}.pageTitle .course{margin:7px 0 0;max-width:60%;font-size:14px;min-height:35px}.pageTitle .motif{position:absolute;right:8px;top:5px;height:100px}.modes,.topicList{grid-template-columns:1fr}.group.modes button{min-height:89px;padding:12px 18px;flex-direction:row-reverse;align-items:center;justify-content:space-between}.modes button .motif{height:66px;width:28%}
+}
+@media(max-width:580px){
+.feature{display:block}.feature>div{width:100%;padding:20px 21px 0}.feature p{font-size:15px;margin-bottom:9px}.feature .bloom{width:100%;height:151px;margin:6px auto 10px}.summaryRow{padding:17px 0;gap:15px 4px}.scoreBox strong{font-size:26px}.subjectBanner{min-height:130px;padding:0 16px;gap:5px}.subjectBanner h2{font-size:19px}.subjectBanner span{font-size:14px}.subjectBanner h1{font-size:24px}.chapterTitle .motif{width:27%}#view .chapterTitle{padding:18px 15px}#view .reader .prose,#view #prompt{font-size:17px}.goalRing small,.streaks{font-size:12px}.goalRing svg{width:54px}.weekPlot small{font-size:11px}
+}
+@media(min-width:801px){main>.brand{z-index:6;width:35%}nav{gap:clamp(12px,1.8vw,26px)}}
+@media(max-width:800px){.top.pageTitle select.course{width:60%;max-width:60%;padding-right:0}.pageTitle .motif{width:29%}}
+.weekPlot{margin-bottom:14px}.feature small{display:block}.reader .chapterTitle .motif{flex:none}.subjectBanner .motif{flex:none}#view .taskSheet .note[role=status]{border-left:4px solid var(--accent);padding:18px;background:var(--soft)}
+#view .math,.math{scrollbar-width:none;overflow-y:hidden;padding:4px 2px} .math::-webkit-scrollbar{display:none}
+
+/* Phone layout: use a single consistent gutter and keep controls in their own cells. */
+@media(max-width:800px){
+  html{padding-bottom:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  body{min-width:0}
+  main:not(.focus),main.focus{width:100%;max-width:580px;min-width:0;padding:16px max(18px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));margin:0 auto}
+  main>.brand{height:auto;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;align-items:center}
+  main>.brand>span{font-size:20px;white-space:nowrap;gap:6px}
+  main>.brand>span svg{flex:none;width:26px;height:26px}
+  main>.brand select.course,.top.pageTitle select.course{font-size:16px;max-width:100%;width:100%;min-height:44px;height:auto;margin:0;text-align:left;padding:8px 4px;white-space:normal}
+  nav:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:5px max(5px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));width:100%;min-width:0;box-shadow:0 -3px 14px #24213c0b}
+  nav button,nav button[aria-current]{width:100%;min-width:0;min-height:49px;padding:5px 1px;gap:4px;line-height:1.15}
+  nav button span{font-size:11px;white-space:nowrap}
+  .summaryRow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 8px;align-items:center;padding:17px 0}
+  .scoreBox{grid-column:1/-1;width:100%;min-width:0;gap:5px}
+  .goalRing{justify-content:flex-start;gap:8px;min-width:0}
+  .goalRing svg{flex:none;width:58px;height:58px}
+  .goalRing small{font-size:12px;line-height:1.35}
+  .streaks{font-size:12px;min-width:0}.streaks .textAction{display:inline-flex;justify-content:flex-end;min-height:44px;white-space:normal;font-size:13px}
+  .sectionLine{gap:10px;margin-top:23px}.sectionLine h2{font-size:20px;line-height:1.2;min-width:0}.textAction{flex:none;min-height:44px;padding:0 2px}
+  .subjects,.overviewEnd{grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+  .subjects button{width:100%;min-width:0}
+  .subjectBanner{min-width:0;min-height:116px;gap:12px;padding:14px 16px}
+  .subjectBanner>div,.subjectBanner>h1{min-width:0;flex:1;overflow-wrap:break-word}
+  .subjectBanner>div{padding:0}.subjectBanner h2{font-size:20px;line-height:1.18}.subjectBanner span{margin:5px 0 10px}
+  .subjectBanner .motif{width:33%;max-width:112px;height:auto}
+  .top.pageTitle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,29%);grid-template-rows:auto auto;gap:7px 10px;padding:18px;min-height:112px}
+  .top.pageTitle h1{grid-column:1;grid-row:1;overflow-wrap:break-word;font-size:26px;line-height:1.15}
+  .top.pageTitle .course{grid-column:1;grid-row:2;background:#fff;color:#292049;border-radius:6px;padding:8px;min-width:0}
+  .top.pageTitle .motif{grid-column:2;grid-row:1/3;position:static;margin:0;width:100%;max-height:100px;height:auto;align-self:center}
+  .group.modes button{min-width:0;gap:12px}.group.modes button .lab{flex:1;min-width:0;overflow-wrap:break-word}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .cols .units{gap:10px}.units button{min-width:0;overflow-wrap:break-word}
+  .cols .map,.chart{height:auto;max-width:100%}
+  #view .focus,#view .stack,#view .grid{min-width:0;max-width:100%}
+  #view .spread{gap:8px}#view .spread>small{min-width:0;overflow-wrap:break-word}
+  #view header>select{width:100%;max-width:100%}
+  #view .chapterTitle{gap:12px;padding:18px 16px;min-height:112px}
+  #view .chapterTitle>div{flex:1;min-width:0}#view .chapterTitle h1{font-size:clamp(24px,6vw,30px);line-height:1.16;overflow-wrap:break-word}
+  #view .chapterTitle .motif{width:27%;flex:none;height:auto}
+  #view .reading{padding:0}#view .reading .chapter{overflow-wrap:break-word}
+  #view .reading .prose,#view .reading #quickCheck,#view .reader .prose,#view #prompt{font-size:17px;line-height:1.65}
+  #view .taskSheet>.spread{padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  #view .taskSheet>.spread small:last-child{font-weight:400}
+  #view #answers .row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
+  #view #answers button.option{width:100%;min-width:0;gap:9px;padding:12px;font-size:16px;line-height:1.45;white-space:normal}
+  #view #answers .option>span{flex:1;min-width:0;overflow-wrap:break-word}
+  #view #answers .row:not(:has(.plain)){grid-template-columns:minmax(0,1fr)}
+  #view .math,.math{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:baseline}
+  #view .taskSheet .note{padding:14px}
+  .tiles{gap:6px}.tiles>div{min-width:0;padding:12px 5px;overflow-wrap:break-word}.tiles b{font-size:25px}
+  .group .val{max-width:44%;text-align:right;font-size:13px;overflow-wrap:break-word}
+  #view input,#view select,select.course,textarea{font-size:16px}
+}
+@media(max-width:580px){
+  .feature{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding:0}
+  .feature>div{width:100%;padding:20px 18px 0;min-width:0}
+  .feature h1{font-size:clamp(27px,7.2vw,34px);line-height:1.13;margin:8px 0 10px}
+  .feature small{letter-spacing:1.1px;line-height:1.45}
+  .feature p{margin:6px 0 10px;font-size:14px}
+  .feature button{min-height:44px;margin-top:3px}
+  .feature .bloom{width:100%;height:clamp(110px,37vw,154px);margin:3px auto 8px}
+  .overviewEnd .group button{padding-inline:5px}
+}
+@media(max-width:360px){
+  main:not(.focus),main.focus{padding-left:13px;padding-right:13px}
+  main>.brand>span{font-size:18px}.goalRing svg{width:50px;height:50px}
+  nav button span{font-size:10px}.summaryRow{gap:12px 6px}
+  #view #answers .option>b{width:27px;height:27px}#view #answers button.option{padding:9px;gap:7px}
+}
+@media(max-width:800px){
+ #view .reader.reading{padding:0;gap:12px}
+ #view .reader.reading .chapter{overflow-wrap:break-word}
+ #view .reader.reading .math{padding:2px;vertical-align:baseline}
+ #view .reader.reading .note .equation{max-width:100%;overflow-x:auto}
+}
+/* Miniature diagrams fit in the topic tiles without overlapping the labels. */
+.units button .motif{width:64px;height:56px;flex:none;max-width:40%;z-index:1}
+.units button:before{display:none}
+.units button span{min-width:0}
+@media(max-width:800px){.units button .motif{width:66px;height:52px;max-width:75%}}
+
+/* Shared visual language for all study screens. */
+:root{--radius:14px;--section-gap:24px;--accent:#5531b9}
+:root[data-theme=dark]{--accent:#bbaaff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#bbaaff}}
+main,.focus,#view{min-width:0}
+button{border-width:1px;box-shadow:none;transition:background .16s,border-color .16s,transform .16s}
+button.go,#view .primary{box-shadow:none;border:1px solid var(--main);border-radius:9px}
+button:active:not(:disabled){transform:translateY(1px);margin-bottom:0}
+button:not(:disabled):not(nav button,.group button):hover{box-shadow:none}
+button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.card,.box,.panel,#view .box{border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
+h2,#view h3{font-weight:700;line-height:1.25}
+.card h2,.box h2{font-size:20px;margin:0 0 12px}
+.card.info h2{font-size:26px;margin:6px 0 10px}
+.pageTitle{margin-bottom:var(--section-gap)}
+.pageTitle h1{font-size:34px}
+.top.pageTitle .course{color:#23213c}
+#view>.plain{margin:0 0 8px;padding:0;justify-content:start;min-height:44px}
+#view header.subTitle{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--hue);color:#fff;border:0;border-radius:var(--radius);min-height:132px;margin:0 0 var(--section-gap);padding:20px 26px}
+#view .subTitle>div{flex:1;min-width:0}#view .subTitle h1{color:#fff;font-size:clamp(28px,4vw,38px);line-height:1.12;overflow-wrap:break-word}
+#view .subTitle select{width:auto;max-width:100%;margin-top:12px;background:white;color:#23213c;border-radius:7px;border:0;min-height:42px}
+#view .subTitle .motif{flex:none;width:31%;max-height:110px}
+#view>.stack{gap:var(--section-gap)}
+#view>.stack:has(.curriculumUnit){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#view>.stack:has(.curriculumUnit)>.spread{grid-column:1/-1;margin:0 0 4px}
+#view .curriculumUnit{padding:0;overflow:hidden;align-self:start}
+#view .unitHeading{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--topic);color:white;padding:14px 18px;min-height:94px}
+#view .unitHeading h2{margin:0;color:white;font-size:20px;min-width:0;overflow-wrap:break-word}
+#view .unitHeading .motif{width:28%;max-width:80px;height:68px;flex:none}
+#view .unitLessons{padding:4px 16px}
+#view .list{padding:16px 4px;line-height:1.35;min-height:58px;background:transparent}
+#view .list small{font-size:13px;line-height:1.3;margin-top:4px}
+#view .list .row>span:last-child{flex:none;color:var(--accent);font-size:14px}
+#view .list .grow{font-size:16px;overflow-wrap:break-word}
+#view .builderForm{padding:22px;gap:20px}
+#view .builderForm label{font-size:14px;font-weight:700;color:var(--ink)}
+#view .builderForm select,#view .builderForm input{border-color:var(--line);border-radius:8px;background:var(--bg)}
+#view .grid>.stack>.box{padding:20px}
+.testGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:20px 0 24px}
+.testPanel{margin:0;min-width:0;padding:20px}
+.testPanel h2{margin-top:10px}
+.testIcon,.topicArt,.masteryArt,.reviewArt{background:#5531b9;color:white;display:grid;place-items:center;border-radius:10px;flex:none}
+.testIcon{width:65px;height:58px}
+.testIcon .motif,.topicArt .motif,.masteryArt .motif,.reviewArt .motif{width:86%;height:86%;max-height:none}
+.testPanel:nth-child(2) .testIcon{background:#087673}
+.topicList{padding:0;border:0!important;border-radius:0}
+.topicList button{padding:14px 4px;gap:10px;border-bottom:1px solid var(--line);border-top:0!important;border-radius:0}
+.topicArt{width:52px;height:48px;border-radius:8px}
+.topicList .lab{font-size:16px}
+.reviewEmpty{display:flex;flex-direction:column;align-items:center;padding:32px;gap:12px}
+.reviewArt{background:#087673;width:86px;height:76px}
+.reviewEmpty p{font-size:19px;font-weight:700;margin:0}
+.settingsLabel{font-size:19px;margin:26px 0 8px}
+.settingsGroup{margin:0 0 22px;border:1px solid var(--line)!important;border-radius:12px!important}
+.settingsGroup button{padding:15px 18px;min-height:60px}
+.settingsGroup button+button{border-top:1px solid var(--line)}
+.settingsGroup .val{color:var(--muted);font-weight:700}
+.settingsGroup button.danger{color:var(--bad)}
+body[data-screen=Settings] .pageTitle{margin-top:12px}
+.pathMap{padding:16px 8px;background:var(--card)!important}
+.pathMap .map text{fill:var(--ink);font-family:Daily,system-ui,sans-serif;font-size:13px}
+.pathInfo{border-top:4px solid var(--topic)!important}
+.pathInfo .go{box-shadow:none}
+.tiles{gap:12px;margin:0 0 22px}
+.tiles>div{display:grid;justify-items:start;text-align:left;padding:16px 18px;background:var(--soft);border-radius:12px}
+.tiles>div:nth-child(2){background:color-mix(in srgb,#0d9788 12%,var(--card))}
+.tiles>div:nth-child(3){background:color-mix(in srgb,#c61e65 10%,var(--card))}
+.tiles b{font-size:30px;color:var(--ink)}
+.tiles .i{color:var(--accent)}
+.scoreDetail,.masteryCard,.activityCard,.rewardsCard{padding:20px}
+.scoreDetail .nums{gap:8px;margin:16px 0}
+.scoreDetail .nums b{font-weight:700;font-size:clamp(25px,3vw,33px)}
+.masteryRows{display:grid;gap:0}
+.masteryRow{background:transparent;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;justify-content:start;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:12px 4px;min-height:64px}
+.masteryRow:last-child{border-bottom:0}
+.masteryRow[aria-pressed=true]{background:var(--soft);border-radius:8px}
+.masteryArt{background:var(--topic);width:48px;height:43px;border-radius:7px}
+.masteryText{display:grid;gap:7px;font-size:15px;min-width:0;overflow-wrap:break-word}
+.masteryMeter{background:var(--line);height:6px;border-radius:4px;overflow:hidden;display:block}
+.masteryMeter i{background:var(--topic);height:100%;display:block;border-radius:4px}
+.masteryRow b{color:var(--ink);font-size:14px}
+.activityCard .chart{max-width:100%;height:auto}
+.activityCard .month h2{font-size:18px;margin:0}
+.activityCard .month button{border:1px solid var(--line);border-radius:8px}
+.rewardsCard .solids{margin-top:16px}
+#view .metricOverview{padding:18px 0;border:0;border-bottom:1px solid var(--line)}
+#view .stats{gap:10px}
+#view .stats>div{background:var(--soft);padding:12px;border-radius:10px;min-width:0}
+#view .stats b{font-weight:700;font-size:clamp(23px,4vw,30px)}
+#view.analyticsView .metric{margin:16px 0}
+#view.analyticsView details summary{font-size:15px}
+#view .taskSheet>.spread{background:var(--topic);color:white;min-height:48px;padding:12px 16px}
+#view .taskSheet>.spread small{color:white;font-weight:700}
+#view .taskSheet .meter i{background:var(--topic)}
+#view .taskSheet>#prompt{margin:12px 0 18px;font-size:19px;line-height:1.65}
+#view .taskSheet #answers .option{border:1px solid var(--line);background:var(--card);box-shadow:none}
+#view .taskSheet #answers .option.active{background:var(--soft);border-color:var(--main)}
+#view .taskSheet #answers .option.right{background:var(--goodbg);border-color:var(--good)}
+#view .taskSheet #answers .option.wrong{background:var(--badbg);border-color:var(--bad)}
+#view .taskSheet #answers .plain{border-color:var(--line)}
+#view .resultSummary{max-width:720px;width:100%;margin:auto;padding:24px;border-top:5px solid var(--main)}
+#view .resultSummary h2{font-size:26px}
+@media(max-width:800px){
+ #view header.subTitle{padding:18px;min-height:108px;margin-bottom:18px;gap:12px}
+ #view .subTitle h1{font-size:28px}
+ #view .subTitle select{width:100%;font-size:16px}
+ #view>.stack:has(.curriculumUnit){grid-template-columns:minmax(0,1fr);gap:14px}
+ #view .unitHeading{min-height:81px;padding:12px 14px}
+ #view .unitHeading h2{font-size:19px}
+ #view .unitLessons{padding:4px 12px}
+ #view .builderForm,#view .grid>.stack>.box{padding:16px}
+ .pageTitle h1{font-size:28px}
+ .testGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .testPanel{padding:16px}
+ .testIcon{width:54px;height:48px}
+ .topicArt{width:46px;height:44px}
+ .scoreDetail,.masteryCard,.activityCard,.rewardsCard{padding:14px}
+ .masteryRow{gap:8px;grid-template-columns:40px minmax(0,1fr) auto;padding:10px 2px}
+ .masteryArt{width:40px;height:39px}.masteryText{font-size:14px}
+ .tiles>div{padding:10px 9px;justify-items:start}
+ .tiles b{font-size:25px}
+ #view .taskSheet>.spread{grid-template-columns:minmax(0,1fr);gap:4px}
+ #view .taskSheet>#prompt{font-size:17px}
+ #view .stats>div{padding:9px 6px}
+ #view .stats small{font-size:12px}
+ .settingsLabel{margin-top:22px}.settingsGroup button{padding:12px}
+ .pathMap{padding:10px 4px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Study state system — small, readable marks with a single stroke vocabulary. */
+:root,:root[data-theme=light]{--success-ink:#087b59;--success-fill:#e7f5ee;--success-solid:#087b59;--error-ink:#a73b35;--error-fill:#fff0ed;--error-solid:#b84640}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--success-ink:#7de1b2;--success-fill:#183c32;--success-solid:#087b59;--error-ink:#ffaaa1;--error-fill:#402b30;--error-solid:#b84640}}
+:root[data-theme=dark]{--success-ink:#7de1b2;--success-fill:#183c32;--success-solid:#087b59;--error-ink:#ffaaa1;--error-fill:#402b30;--error-solid:#b84640}
+.detailIcon{display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle}
+.statusMark{width:28px;height:28px;display:inline-grid;place-items:center;vertical-align:middle;flex:0 0 28px;border-radius:50%;background:var(--soft);color:var(--accent);line-height:1}
+.statusMark .detailIcon{width:17px;height:17px;stroke-width:2.5}
+.statusMark.success{background:var(--success-solid);color:white}
+.statusMark.error{background:var(--error-fill);color:var(--error-ink)}
+.statusMark.locked{background:var(--soft);color:var(--muted)}
+.statusMark.ready{background:var(--soft);color:var(--accent)}
+.statusMark.locked .detailIcon{stroke-width:1.9}
+#view .unitLessons .statusMark{width:24px;height:24px;flex-basis:24px;margin-right:2px}
+#view .unitLessons .list .row>span:last-child{display:flex;align-items:center;gap:3px}
+#view .unitLessons .list .row>span:last-child .i{width:17px;height:17px;color:var(--muted)}
+.solids .statusMark{margin-top:6px;width:24px;height:24px;flex-basis:24px}
+.solids .statusMark .detailIcon{width:15px;height:15px}
+.pathNode{cursor:pointer;outline:none}
+.pathNode .hit{fill-opacity:0;transition:fill-opacity .18s}
+.pathNode:hover .hit,.pathNode:focus-visible .hit{fill-opacity:.12}
+.pathNode:focus-visible .hit{stroke:var(--ink);stroke-width:1.5}
+.pathNode text{font-weight:500}
+.pathNode.locked text{fill:var(--muted)}
+.pathStatus{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+.pathStatus .statusMark{width:25px;height:25px;flex-basis:25px}
+.pathStatus .statusMark .detailIcon{width:15px;height:15px}
+.pathInfo h2{margin-top:14px}
+#view .option,.opt{position:relative;min-height:58px;border:1px solid var(--ctl);border-radius:10px;box-shadow:none;gap:12px;transition:background .16s,border-color .16s;align-items:center;color:var(--ink)}
+#view .option:disabled,.opt:disabled{opacity:1}
+#view .option:disabled:not(.right,.wrong),.opt:disabled:not(.right,.wrong){color:var(--muted);background:var(--card);border-color:var(--line)}
+#view .option>b,.opt>.letter{display:grid;place-items:center;border:1px solid var(--ctl);border-radius:7px;width:30px;height:30px;flex:0 0 30px;font-weight:600;font-size:14px;background:var(--card);color:var(--muted)}
+#view .option.active>b,.opt.sel .letter{background:var(--main);border-color:var(--main);color:#fff}
+#view .option .answerCopy,.opt>span:not(.statusMark){flex:1;min-width:0;overflow-wrap:anywhere}
+#view .option>.statusMark,.opt>.statusMark{margin-left:auto;width:26px;height:26px;flex-basis:26px}
+#view .option.right,#view .taskSheet #answers .option.right,.opt.right,.opt.right.sel{background:var(--success-fill);border-color:var(--success-ink);color:var(--ink);animation:none}
+#view .option.wrong,#view .taskSheet #answers .option.wrong,.opt.wrong,.opt.wrong.sel{background:var(--error-fill);border-color:var(--error-ink);color:var(--ink);animation:none}
+#view .option.right>b,.opt.right .letter{color:var(--success-ink);border-color:var(--success-ink);background:transparent}
+#view .option.wrong>b,.opt.wrong .letter{color:var(--error-ink);border-color:var(--error-ink);background:transparent}
+#view #answers .row{gap:8px;align-items:stretch}
+#view #answers .eliminate{display:grid;place-items:center;flex:0 0 42px;width:42px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+#view #answers .eliminate:hover{background:var(--soft);color:var(--accent)}
+#view .option.cut{opacity:.52}
+#view .flagControl{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;padding:8px 12px}
+#view .flagControl[aria-pressed=true]{border-color:var(--main);background:var(--soft);color:var(--accent)}
+#view .flagControl[aria-pressed=true] svg{fill:color-mix(in srgb,var(--main) 18%,transparent)}
+#view .flagControl .detailIcon{width:17px;height:17px}
+#view .taskSheet .row button .detailIcon{width:17px;height:17px}
+.feedbackHeading{display:flex;gap:10px;align-items:center;margin-bottom:10px;color:var(--success-ink);font-size:19px;line-height:1.3}
+.isIncorrect .feedbackHeading{color:var(--error-ink)}
+.feedbackHeading .statusMark{width:34px;height:34px;flex-basis:34px}
+.feedbackHeading .statusMark .detailIcon{width:20px;height:20px}
+.answerFeedback,#view .answerFeedback,#view .taskSheet .note.answerFeedback,#view #result.answerFeedback:not(:empty){padding:18px;border:1px solid var(--line);border-left:3px solid var(--success-ink);border-radius:10px;background:var(--success-fill);color:var(--ink);font-size:16px;line-height:1.6;animation:feedbackIn .18s ease-out}
+.answerFeedback.isIncorrect,#view .answerFeedback.isIncorrect,#view .taskSheet .note.answerFeedback.isIncorrect,#view #result.answerFeedback.isIncorrect:not(:empty){border-left-color:var(--error-ink);background:var(--error-fill)}
+#view .answerFeedback:empty{display:none}
+.answerFeedback .correctAnswer{font-weight:600;margin:5px 0 10px}
+.answerFeedback p:last-child{margin-bottom:0}
+.fb.answerFeedback{margin-top:16px}
+#view .answerFeedback .primary{margin-top:12px}
+#view #quickCheck{display:grid;gap:10px}
+#view #quickCheck .option{padding:12px;text-align:left;width:100%;margin:0}
+#view #quickCheck .checkHeading{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#view #quickCheck .checkHeading h2{margin:0;font-size:22px}
+.checkTrack{display:flex;gap:4px;height:5px;margin:2px 0 8px}
+.checkTrack i{height:100%;flex:1;border-radius:3px;background:var(--line)}
+.checkTrack i.passed{background:var(--success-solid)}
+.checkTrack i.current{background:var(--main)}
+.checkPrompt{margin:6px 0 4px}
+.checksComplete{display:flex;align-items:center;gap:12px;padding:16px;background:var(--success-fill);border-radius:10px}
+.checksComplete strong,.checksComplete small{display:block}
+.checksComplete .statusMark{width:36px;height:36px;flex-basis:36px}
+#view .lessonCheckpoint{padding:22px}
+.sessionGraphic{display:grid;place-items:center;padding:6px 0}
+.sessionGraphic .session{width:168px;margin:7px auto 12px}
+.sessionNumber{font:700 33px Daily,system-ui;fill:var(--ink);letter-spacing:-1px}
+.sessionLabel{font:500 12px Daily,system-ui;fill:var(--muted)}
+.resultArc{transition:stroke-dasharray .35s ease}
+#view summary.resultRow{display:flex;align-items:flex-start;gap:10px;color:var(--ink);list-style:none;font-weight:500}
+#view summary.resultRow::-webkit-details-marker{display:none}
+#view summary.resultRow>.statusMark{width:24px;height:24px;flex-basis:24px}
+#view summary.resultRow>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+#view summary.resultRow>.i{margin-left:auto;width:18px;height:18px;flex:none;color:var(--muted);transition:transform .15s}
+#view details[open] summary.resultRow>.i{transform:rotate(90deg)}
+@keyframes feedbackIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:460px){
+ #view #answers .row{gap:6px}
+ #view #answers .eliminate{width:35px;flex-basis:35px}
+ #view .option>b,.opt>.letter{width:26px;height:26px;flex-basis:26px}
+ #view .option>.statusMark,.opt>.statusMark{width:23px;height:23px;flex-basis:23px}
+ #view .option>.statusMark .detailIcon,.opt>.statusMark .detailIcon{width:15px;height:15px}
+ #view .option,.opt{gap:8px}
+ #view .answerFeedback,#view .taskSheet .note.answerFeedback,#view #result.answerFeedback:not(:empty),.answerFeedback{padding:14px}
+ #view .lessonCheckpoint{padding:15px}
+ #view .flagControl{padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){.answerFeedback,#view .answerFeedback,.resultArc,.pathNode .hit{animation:none!important;transition:none!important}}
+#view #answers .option>.statusMark{flex:0 0 26px;overflow:visible}
+.checkTrack i.passed{background:color-mix(in srgb,var(--main) 48%,var(--line))}
+@media(max-width:800px){
+ #view #answers .row:has(.eliminate){grid-template-columns:minmax(0,1fr) 42px}
+ #view #answers .row:not(:has(.eliminate)){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:460px){
+ #view #answers .row:has(.eliminate){grid-template-columns:minmax(0,1fr) 35px}
+ #view #answers .option>.statusMark{flex:0 0 23px}
+}
+.statusMark.error{background:var(--error-solid);color:white}
+
+/* Academic typography: the UI font and the mathematical font are independent. */
+body{font-weight:400;font-variant-numeric:normal}
+button,input,select,textarea{font-family:SourceSansPro,system-ui,sans-serif}
+h1,h2,h3{letter-spacing:-.018em}
+#view .reader .prose,#view .reading .prose,#view .reading #quickCheck,#view .taskSheet>#prompt,.stem{font-size:18px;line-height:1.65}
+#view .reader .note,#view .answerFeedback,.fb,.stem,#view .prose,#view .checkPrompt{white-space:pre-line;overflow-wrap:break-word;word-break:normal}
+#view .reading .chapter{overflow-wrap:break-word}
+#view .reader .note p{margin:.5em 0}
+#view .reader .note .equation{font-size:1em;line-height:1.4;margin:.65em 0}
+.mathInline,.mathDisplay{font-weight:400;letter-spacing:normal;word-break:normal;overflow-wrap:normal;white-space:normal;text-transform:none;font-variant-numeric:normal}
+.mathInline{display:inline;padding:0;vertical-align:baseline;overflow:visible}
+.katex{font-size:1.12em;line-height:1.2;font-variant-numeric:normal;font-synthesis:none}
+.katex,.katex *{box-sizing:content-box;text-transform:none;letter-spacing:normal;overflow-wrap:normal;word-break:normal}
+.katex .base{white-space:nowrap}
+.mathDisplay{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;padding:.22em 0;scrollbar-width:thin}
+.mathDisplay>.katex-display{margin:.2em 0;min-width:100%;width:max-content}
+.mathDisplay .katex{font-size:1.14em}
+.mathInline.wideMath{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.14em 0;vertical-align:middle;overscroll-behavior-inline:contain;scrollbar-width:thin}
+#view .answerCopy,.opt>span:not(.statusMark){min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;line-height:1.5;white-space:normal}
+#view .option .mathInline,.opt .mathInline{font-size:1em}
+#view .option,#view #answers button.option,.opt{min-height:60px}
+#view .reading .note{padding:18px}
+#view .lessonCheckpoint .prose{line-height:1.65}
+#view .answerFeedback{font-size:17px;line-height:1.6}
+#view .answerFeedback p{margin:.4em 0 .7em}
+@media(max-width:460px){
+ #view .reader .prose,#view .reading .prose,#view .reading #quickCheck,#view .taskSheet>#prompt,.stem{font-size:18px;line-height:1.65}
+ #view .reading .note{padding:13px}
+ #view .answerFeedback{font-size:16px}
+ #view .option,#view #answers button.option,.opt{font-size:17px;line-height:1.5}
+}
+#view .prose,#view .checkPrompt,#view .answerFeedback,.stem,.fb{overflow-x:clip;overflow-y:visible}
+
+/* Source Sans Pro phone rhythm: one gutter, larger UI labels, intentional vertical spacing. */
+@media(max-width:800px){
+ :root{--mobile-gutter:18px;--section-gap:18px}
+ main:not(.focus),main.focus{
+   padding-top:12px;
+   padding-inline:max(var(--mobile-gutter),env(safe-area-inset-left)) max(var(--mobile-gutter),env(safe-area-inset-right));
+   padding-bottom:calc(78px + env(safe-area-inset-bottom));
+ }
+ body:has(nav[hidden]) main{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ main>.brand{min-height:44px;margin-bottom:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr)}
+ main>.brand>span{font-size:21px;line-height:1.15;font-weight:700;gap:7px}
+ main>.brand select.course{font-size:16px;text-align:right;padding:6px 22px 6px 2px}
+ nav:not([hidden]){padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ nav button,nav button[aria-current]{min-height:50px;padding:4px 0;gap:3px;border-radius:7px}
+ nav button span{font-size:12px;line-height:1.15;font-weight:600}
+ nav .i{width:21px;height:21px}
+ .feature{margin:0;border-radius:14px}
+ .summaryRow{gap:15px 10px;padding:18px 0}
+ .scoreBox{grid-template-rows:auto auto auto;gap:3px}
+ .scoreBox span{font-size:15px;line-height:1.25}
+ .scoreBox strong{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+ .scoreBox small{font-size:15px;align-self:center;line-height:1.2}
+ .scoreLine{height:6px;margin-top:4px}
+ .goalRing{gap:9px}.goalRing b{font-size:15px;line-height:1.2}
+ .goalRing small{font-size:13px;line-height:1.2;margin-top:2px}
+ .goalRing svg{width:56px;height:56px}
+ .streaks{font-size:14px;line-height:1.25}
+ .streaks .textAction{font-size:14px;min-height:35px;padding:0;margin-top:2px}
+ .sectionLine{margin:18px 0 8px;gap:10px}
+ .sectionLine h2{font-size:22px;line-height:1.2}
+ .sectionLine .textAction{font-size:15px;min-height:38px;line-height:1.2}
+ .subjects,.overviewEnd{gap:12px}
+ .subjectBanner{min-height:116px;padding:14px 16px;gap:10px}
+ .subjectBanner h2{font-size:23px;line-height:1.13}
+ .subjectBanner span{font-size:15px;line-height:1.25;margin:5px 0 8px}
+ .subjectBanner b{font-size:14px;line-height:1.15}
+ .overviewEnd .group button{padding:12px 5px;min-height:54px;gap:10px}
+ .overviewEnd .group .lab{font-size:16px;line-height:1.25}
+ .weekPlot small{font-size:12px}
+ .top.pageTitle{min-height:106px;padding:16px 18px;gap:6px 12px;margin-bottom:16px}
+ .top.pageTitle h1,.pageTitle h1{font-size:29px;line-height:1.1}
+ .top.pageTitle .course{min-height:39px;font-size:16px}
+ #view>.plain{margin-bottom:4px;min-height:40px;font-size:15px}
+ #view header.subTitle{min-height:106px;margin-bottom:16px;padding:16px 18px}
+ #view .subTitle>div{display:grid;gap:8px}
+ #view .subTitle h1{font-size:29px;margin:0;line-height:1.1}
+ #view .subTitle select{margin-top:0;min-height:39px}
+ #view>.stack{gap:18px}
+ #view>.stack>.spread{font-size:15px}
+ #view>.stack>.spread small{font-size:14px}
+ #view .unitHeading{padding:12px 15px;min-height:74px}
+ #view .unitHeading h2{font-size:22px;line-height:1.15}
+ #view .unitHeading .motif{height:52px}
+ #view .unitLessons{padding:0 14px}
+ #view .unitLessons .list{padding:13px 0;min-height:61px}
+ #view .unitLessons .list .grow{font-size:17px;line-height:1.28}
+ #view .unitLessons .list small{font-size:14px;line-height:1.25;margin-top:4px}
+ #view .builderForm{padding:16px;gap:16px}
+ #view .builderForm label{font-size:15px;line-height:1.25;gap:6px}
+ #view .builderForm select,#view .builderForm input{font-size:16px;min-height:44px}
+ .group.modes button{min-height:82px;padding:12px 16px}
+ .group.modes button .lab{font-size:18px;line-height:1.24}
+ .group.modes button .lab small{font-size:14px;line-height:1.25}
+ .topicList button{min-height:62px;padding:10px 4px}
+ .topicList .lab{font-size:17px;line-height:1.25}
+ .testPanel{padding:16px;gap:8px}
+ .testPanel h2{font-size:22px;line-height:1.18}
+ .testPanel p{font-size:15px;line-height:1.4}
+ .settingsLabel{font-size:20px;margin:18px 0 7px}
+ .settingsGroup{margin-bottom:16px}
+ .settingsGroup button{min-height:56px;padding:12px 14px;gap:10px}
+ .settingsGroup .lab{font-size:16px;line-height:1.25}
+ .settingsGroup .val{font-size:14px}
+ .tiles{gap:8px;margin-bottom:16px}
+ .tiles>div{padding:12px;gap:4px;font-size:14px;line-height:1.15}
+ .tiles b{font-size:27px;line-height:1.1}
+ .scoreDetail,.masteryCard,.activityCard,.rewardsCard{padding:16px}
+ .scoreDetail .nums{margin:12px 0 16px;gap:6px}
+ .scoreDetail .nums div{font-size:14px}
+ .masteryText{font-size:16px;line-height:1.2;gap:6px}
+ .masteryRow{min-height:58px;padding:10px 3px}
+ .masteryRow b{font-size:15px}
+ .cols{gap:14px;margin-top:16px}
+ .cols .units{margin-top:10px;gap:10px}
+ .units button{font-size:16px;line-height:1.2;min-height:79px;padding:10px 12px}
+ .units button .motif{width:45px;max-width:35%;height:48px}
+ .pathInfo{padding:15px}
+ .pathInfo h2{font-size:23px;line-height:1.2}
+ /* Lesson text uses the page gutter, not a second nested card gutter. */
+ #view .focus{width:100%;margin:0 auto;gap:12px}
+ #view .focus>.spread{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px}
+ #view .focus>.spread>.plain{padding:8px 0;justify-content:flex-start;font-size:15px;line-height:1.2}
+ #view .focus>.spread>small{font-size:14px;line-height:1.25}
+ #view .box.reader,#view .box.taskSheet{border:0;padding:0;border-radius:0;background:transparent}
+ #view .reader.reading{gap:0;padding:0}
+ #view .reader .chapterTitle{min-height:105px;margin:0 0 8px;padding:17px 16px;gap:12px;border-radius:12px}
+ #view .chapterTitle h1{font-size:clamp(26px,7vw,30px);line-height:1.12;margin:4px 0 0;letter-spacing:-.02em}
+ #view .chapterTitle .eyebrow{font-size:14px;line-height:1.25}
+ #view .chapterTitle .motif{width:27%;max-width:100px}
+ #view .reading #skipChecks{justify-self:start;padding:7px 0;min-height:44px;font-size:15px;margin:0 0 5px}
+ #view .reader.reading .chapter{margin:8px 0 0;padding:0 0 18px}
+ #view .reader.reading .chapter+.chapter{padding-top:18px;margin:0}
+ #view .reader.reading .chapter h2{font-size:23px;line-height:1.22;letter-spacing:-.015em;margin:0 0 10px;text-wrap:pretty}
+ #view .reader .prose,#view .reading .prose,#view .reading #quickCheck{font-size:18px;line-height:1.55}
+ #view .reader .prose{margin:0 0 12px}
+ #view .reader .prose:last-child{margin-bottom:0}
+ #view .reader .note,#view .reading .note{padding:14px 15px;margin:12px 0 16px;border-radius:10px;font-size:17px;line-height:1.5}
+ #view .reading .note p{margin:.5em 0}
+ #view .reading .note p:first-child{margin-top:0}
+ #view .reading .note p:last-child{margin-bottom:0}
+ #view .reading .note .equation{margin:8px 0;font-size:1em}
+ #view .reading .mathDisplay>.katex-display{margin:0.1em 0}
+ #view .reading #quickCheck{margin:12px 0;gap:10px}
+ #view #quickCheck .checkHeading h2{font-size:23px}
+ #view #quickCheck .checkHeading small{font-size:14px}
+ #view .lessonCheckpoint{padding:16px;gap:12px}
+ /* Practice uses a single compact metadata strip and predictable component rhythm. */
+ #view .focus:has(.taskSheet)>.spread{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+ #view .focus:has(.taskSheet)>.spread #clock{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+ #view .flagControl{min-height:40px;line-height:1.2;font-size:15px}
+ #view .taskSheet{gap:10px}
+ #view .taskSheet>.spread{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;min-height:43px;padding:10px 12px;border-radius:9px}
+ #view .taskSheet>.spread small{font-size:14px;line-height:1.2}
+ #view .taskSheet>.spread small:last-child{text-align:right}
+ #view .taskSheet .meter{margin:0;height:6px}
+ #view .taskSheet>#prompt{font-size:18px;line-height:1.55;margin:8px 0 8px}
+ #view .taskSheet #answers{gap:8px}
+ #view #answers .row{gap:7px}
+ #view #answers .row:has(.eliminate){grid-template-columns:minmax(0,1fr) 40px}
+ #view #answers .row:not(:has(.eliminate)){grid-template-columns:minmax(0,1fr)}
+ #view #answers button.option,#view #quickCheck .option,#view .lessonCheckpoint .option,.opt{min-height:55px;padding:11px 12px;gap:10px;font-size:17px;line-height:1.4}
+ #view #answers .eliminate{width:40px;min-height:44px}
+ #view #answers .option>b,#view #quickCheck .option>b,#view .lessonCheckpoint .option>b{width:29px;height:29px;flex-basis:29px;font-size:15px;line-height:1}
+ #view .taskSheet>.row{gap:10px;align-items:center}
+ #view .taskSheet>.row button{min-height:44px;font-size:15px}
+ #view .taskSheet>.row a{font-size:15px}
+ #view .taskSheet>.primary{min-height:48px;font-size:17px}
+ #view .taskSheet .answerFeedback{margin:2px 0 0;padding:14px}
+ #view .answerFeedback .feedbackHeading{font-size:20px;line-height:1.2;margin-bottom:8px}
+ #view .answerFeedback p{margin:6px 0 10px}
+ #view .answerFeedback .plain{padding:8px 0}
+ #view .answerFeedback,#view .taskSheet .note{font-size:17px;line-height:1.5}
+ #view .resultSummary{padding:18px}
+}
+@media(max-width:580px){
+ .feature{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:center;gap:0;min-height:218px}
+ .feature>div{padding:18px 0 18px 16px;width:auto}
+ .feature .bloom{width:100%;height:auto;max-height:175px;margin:0;align-self:center}
+ .feature small{font-size:12px;line-height:1.25;letter-spacing:.6px}
+ .feature h1{font-size:clamp(25px,6.8vw,32px);line-height:1.08;margin:8px 0 8px;text-wrap:pretty}
+ .feature p{font-size:15px;line-height:1.3;margin:0 0 10px}
+ .feature button{min-height:42px;margin:0;padding:8px 12px;font-size:16px;white-space:nowrap}
+}
+@media(max-width:360px){
+ :root{--mobile-gutter:14px}
+ main>.brand>span{font-size:19px}
+ main>.brand select.course{font-size:15px}
+ nav button span{font-size:11.5px}
+ .feature{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+ .feature>div{padding-left:14px}
+ .feature h1{font-size:25px}
+ .summaryRow{gap:12px 7px}.goalRing svg{width:49px;height:49px}
+ .goalRing b{font-size:14px}.goalRing small{font-size:12px}
+ .streaks,.streaks .textAction{font-size:13px}
+ #view #answers .row:has(.eliminate){grid-template-columns:minmax(0,1fr) 36px}
+ #view #answers .eliminate{width:36px}
+ #view #answers button.option{padding:10px;gap:8px}
+ #view #answers .option>b{width:27px;height:27px;flex-basis:27px}
+ #view .taskSheet>.spread small{font-size:13px}
+ #view .reader .prose,#view .reading .prose,#view .reading #quickCheck,#view .taskSheet>#prompt{font-size:17.5px}
+}
+
+/* Subject illustrations: the same artwork at each scale, with legible silhouettes. */
+.feature .featureArt{width:45%;height:auto;max-height:245px;flex:none;align-self:center;margin:10px 4% 10px 0;filter:none}
+.subjectBanner>.motif{width:40%;max-height:142px;flex:none}
+#view .chapterTitle>.motif{width:34%;max-height:116px}
+#view .unitHeading>.motif{height:76px;max-width:100px;width:31%}
+.topicArt .motif,.masteryArt .motif,.testIcon .motif,.reviewArt .motif{width:96%;height:96%;max-height:none}
+.topicArt svg text,.masteryArt svg text,.units button svg text,.topicArt .art-detail,.masteryArt .art-detail{display:none}
+.solids .off{opacity:.52}
+@media(max-width:800px){
+ .subjectBanner>.motif{width:37%;max-width:132px;height:auto}
+ .feature .featureArt{width:44%;max-height:200px;margin:0}
+ #view .chapterTitle>.motif{width:31%;max-width:110px}
+ #view .unitHeading>.motif{width:30%;max-width:92px;height:63px}
+}
+@media(max-width:580px){
+ .feature .featureArt{width:100%;max-height:175px;height:auto;margin:0;align-self:center}
+ .feature{padding-right:10px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+}
+@media(max-width:360px){.feature{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.feature.personal .dailyControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.feature.personal .dailyControls button{margin:0;white-space:normal}
+.dailyControls select{width:auto;max-width:100%;font-weight:600;font-family:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:9px;min-height:42px;padding:6px 10px;appearance:auto}
+.dailyControls option{color:CanvasText;background:Canvas}
+.feature.personal>div{min-width:0;overflow-wrap:anywhere}
+.skillReport summary,.skillLine{padding:12px 0;border-top:1px solid var(--line);line-height:1.35}
+.skillReport summary{cursor:pointer;font-weight:600}
+.skillReport small,.dailyTip{font-size:15px;line-height:1.35}
+.mistake{display:block;margin:14px 0;font-size:16px}
+.mistake select{display:block;max-width:100%;width:100%;font-size:16px;margin-top:6px}
+@media(max-width:550px){.feature.personal>div{width:100%;padding:18px 0 18px 16px}.feature.personal h1{font-size:clamp(22px,6vw,28px)}.feature.personal .dailyControls{gap:6px}.feature.personal .dailyControls button,.dailyControls select{padding:7px 9px;font-size:15px}}

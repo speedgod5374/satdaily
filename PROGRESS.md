@@ -71,3 +71,12 @@ Chromium desktop 1280 × 850 and mobile viewport 390 × 844. Checked all lesson 
 - [NGSS life sciences](https://www.nextgenscience.org/)
 
 Map remaining objectives against course descriptions and the student's local Honors syllabus. Add multi-step free responses, richer data interpretation, independent teacher review and test coverage for migrations. Test mobile Safari file handling and storage limits. Keep the current app portable and free of remote runtime dependencies except the optional Desmos link.
+
+## Atlas personalized learning release
+
+- Ported the latest private preview source onto the existing GitHub Pages app. The preview's original input matched the previous production index exactly. Preserved the bank, original SVG artwork, Source Sans Pro, KaTeX, responsive design, curriculum and existing storage keys.
+- Daily plans use duration selection, targeted instruction, one-question practice and review, with per-skill evidence, optional mistake labels, recency and retention.
+- Public builds contain no prefilled personal score history. Existing local scores are retained. Learner preferences are editable under Progress > Skill evidence > Learner profile. The latest recorded score informs initial section balance and actual practice adjusts it further. Without a score the plan starts balanced.
+- Browser-local data is preserved in place on GitHub Pages. Data from other origins can be transferred using Settings > Export backup and Restore backup. Export existing progress first before restoring a backup because restoration replaces local records.
+- Rebuild and test with `cd atlas && python -B build.py && node test.cjs`. The builder writes the root index.html and uses the checked-in font assets in the repository root.
+- Study durations are estimated. Confidence remains limited where distinct items or delayed reviews are scarce. No cross-device sync.
