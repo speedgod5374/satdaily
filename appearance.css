@@ -1,0 +1,52 @@
+:root{--track:#dce3ef;--goal-progress:#286ed3;--marker:#286ed3;--target:#be7900;--wash:#edf5ff;--violet:#f4efff;--paper:#f8faff}
+.home-columns .stack{gap:24px}
+.home-columns .card-head{margin-bottom:12px}
+.card.overview,.today-card,.today-card.session-math,.today-card.session-rw,.today-card.session-complete{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.today-card .primary,#prefs .primary{background:#165fbd;border:0;color:white}
+.today-card .primary:hover,#prefs .primary:hover{filter:brightness(1.1)}
+.reading-total{margin-block:16px 20px}
+.small-orbit{background:conic-gradient(var(--ring-fill,var(--goal-progress)) 0 var(--goal-fill,0%),var(--track) var(--goal-fill,0%) 100%)}
+.small-orbit:after{background:var(--card)}
+#prefs{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+#prefs form{display:grid;gap:14px}
+#prefs form label{margin:0}
+#prefs .switches label{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:46px;gap:12px;color:var(--ink);font-size:15px}
+#prefs input[role=switch]{appearance:none;flex:none;width:44px;height:26px;min-height:0;margin:0;border:0;border-radius:20px;background:#778290;padding:3px;cursor:pointer}
+#prefs input[role=switch]:checked{background:#146acc}
+#prefs input[role=switch]:before{content:'';display:block;background:white;border-radius:50%;width:20px;height:20px;transition:transform .16s}
+#prefs input[role=switch]:checked:before{transform:translateX(18px)}
+#prefs .textbtn{margin:0;min-height:36px}
+@media(max-width:660px){.home-columns .stack,.home-columns{gap:18px}.reading-total{margin-block:12px 16px}.home-columns .card-head{margin-bottom:8px}}
+html.quiet *,html.quiet *:before,html.quiet *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html[data-theme=dark]{color-scheme:dark;--paper:#101622;--bg:#101622;--card:#192232;--ink:#eff4ff;--muted:#afbdd1;--line:#334156;--ctl:#475875;--wash:#192e49;--violet:#292442;--track:#394762;--goal-progress:#79afff;--marker:#79afff;--target:#ffcb55;--accent:#a4caff;--blue:#a4caff!important;--main:#2965c6!important;--indigo:#9bc5ff;--soft:#253248;--lav:#253248;--math-text:#92caff;--math-tint:#193753;--rw-text:#ccb0ff;--rw-tint:#362b51;--good:#83e3bd;--goodbg:#133a32;--bad:#ffa7b4;--badbg:#492433;--attention:#ffcf7c;--attention-tint:#443521}
+html[data-theme=dark] :is(body,main,.shell,.topbar,#m,.runHead,.prismRun .dock,#reasonSheet,.focus,.taskSheet,.prismRun,.top){background:var(--paper)!important;color:var(--ink)!important}
+html[data-theme=dark] :is(.sidebar,.mobile-nav,nav.prism-nav:not([hidden]),dialog,.box,.group,.panel,.sheet,.card:not(.overview,.today-card),.dockActions button:not(.primary),.iconbtn,.score-tools button,.subtle,input:not([role=switch]),textarea,select,.plain,.option,.row button:not(.primary,.active),.flagControl,.padTools,.note,.tile){background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme=dark] :is(.brand-logo){filter:brightness(1.85) saturate(.78)}
+html[data-theme=dark] :is(.total-value,.dial strong,.part strong,.metric b,.label,.lab,.answerCopy,.session-status,.today-card h2,.card h2,.card h3,.subject-link,.event-main,.textbtn,.heading,.prompt,.question,.option b,.runHead button,.group button,.sidebar nav button,.mobile-nav button,nav.prism-nav button){color:var(--ink)!important}
+html[data-theme=dark] :is(.sidebar nav button.active,.mobile-nav button.active,nav.prism-nav button[aria-current],.primary,button.go){background:#275cb5;color:white;border-color:transparent}
+html[data-theme=dark] :is(.sidebar nav button,.mobile-nav button,nav.prism-nav button):hover{background:#283954!important}
+html[data-theme=dark] :is(.metric,.pill,.eyebrow,.shape:not(.math,.rw),.session-status>span:first-child,.meter,.bar){background:var(--soft);color:var(--muted)}
+html[data-theme=dark] :is(.dial>div,.today-time,.reading-total small,small,.muted,.event-time,.val,.part span,.card p,.row small,.side-bottom small){color:var(--muted)!important}
+html[data-theme=dark] :is(.breakdown,.card,.row,.score-card,.card-head,.dock,.runHead,.stack,.group button,.subject-link,.event,.home-columns section){border-color:var(--line)!important}
+html[data-theme=dark] #view #answers .option.active{background:var(--wash)!important;border-color:#83bbff!important}
+html[data-theme=dark] #view #answers .option.right,html[data-theme=dark] .isCorrect{background:var(--goodbg)!important;border-color:var(--good)!important}
+html[data-theme=dark] #view #answers .option.wrong,html[data-theme=dark] .isIncorrect{background:var(--badbg)!important;border-color:var(--bad)!important}
+html[data-theme=dark] .prismRun .dock #check:disabled{background:#273346!important;color:#9dabbe!important;border:0}
+html[data-theme=dark] .gap-note:not(.reached){background:#463817;color:#ffdc85}
+html[data-theme=dark] #pad{background:white}
+html[data-theme=dark] :is(body,#view,#m,.prismRun,#reasonSheet){--ink:#eff4ff!important;--paper:#101622!important;--bg:#101622!important;--card:#192232!important;--muted:#afbdd1!important;--line:#334156!important;--goodbg:#133a32!important;--badbg:#492433!important;--good:#83e3bd!important;--bad:#ffa7b4!important;--main:#275cb5!important}
+html[data-theme=dark] .home-columns .card:not(.overview,.today-card){background:transparent!important}
+html[data-theme=dark] .part>div:last-child{background:var(--track)}
+html[data-theme=dark] .date{color:var(--muted)}
+html[data-theme=dark] .prismRun :is(.answerCopy,.option b,.runHead button,.prompt,#clock,.reasonBody,.dockActions button){color:#eff4ff!important}
+html[data-theme=dark] .prismRun .badAnswer .feedbackHeading{color:#ffa7b4!important}
+html[data-theme=dark] .prismRun .goodAnswer .feedbackHeading{color:#83e3bd!important}
+html[data-theme=dark] .prismRun .dock .primary,html[data-theme=dark] .today-card .primary{background:#275cb5!important}
+html[data-theme=dark] #view .prismRun .badAnswer .feedbackHeading strong{color:#ffa7b4!important}html[data-theme=dark] #reasonSheet li::marker,html[data-theme=dark] #reasonSheet li::before{color:#9bc5ff!important}
+
+/* Flat surfaces; retain the scratchpad grid and hard-stop progress indicator. */
+.score-track .fill{background:var(--goal-progress)}
+.lesson-illustration{background:var(--wash)}
+.lesson-illustration.green{background:var(--goodbg)}
+#view .chapterTitle,#view .reader .chapterTitle{background:var(--soft);border-color:var(--line)}
+html[data-theme=dark] #view .reader .chapterTitle{background:var(--soft);border-color:var(--line)}

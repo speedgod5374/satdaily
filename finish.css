@@ -22,19 +22,19 @@ button:focus-visible{outline:3px solid #948de5;outline-offset:3px}
 .score-tools button:hover{background:#e2defd}
 .score-tools svg{width:20px;height:20px;stroke-width:1.9}
 .reading-total{margin:10px 0 20px;gap:4px}
-.total-value{font:400 clamp(55px,17cqw,90px)/1.12 Allo,sans-serif;letter-spacing:-.065em;color:#20223a;margin-left:-.04em}
+.total-value{font:400 clamp(55px,17cqw,90px)/1.12 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.065em;color:#20223a;margin-left:-.04em}
 .gap-note{font-size:clamp(15px,4cqw,19px);font-weight:600;color:#524b9c;margin:7px 0 2px}
 .reading-total small{font-size:15px;color:#63687d}
 .dial{width:44%;max-width:213px;position:relative;flex:none}
 .dial svg{width:100%;display:block}
 .dial>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-top:16%;font-size:clamp(13px,3.6cqw,16px);color:#626680}
-.dial strong{font:400 clamp(21px,6.4cqw,34px)/1.25 Allo,sans-serif;letter-spacing:-.05em;color:#30314e}
+.dial strong{font:400 clamp(21px,6.4cqw,34px)/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.05em;color:#30314e}
 .breakdown{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e2e3ef;padding-top:20px;gap:9%}
 .part{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;line-height:1.18;min-width:0}
 .part .shape{width:37px;height:37px;grid-row:span 2;border-radius:11px}
 .part>span:nth-child(2){color:#494e68;font-size:15px;font-weight:600}
-.part strong{font:400 24px/1.4 Allo,sans-serif;letter-spacing:-1px}
-.part strong small{font:400 14px Allo,sans-serif;color:#73778b;letter-spacing:0}
+.part strong{font:400 24px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-1px}
+.part strong small{font:400 14px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#73778b;letter-spacing:0}
 .part>div{grid-column:1/-1;background:#e6e6ef;border-radius:10px;height:6px;margin-top:12px}
 .part i{display:block;height:100%;border-radius:inherit;background:#786bd0;transform-origin:left}
 .part.rw i{background:#4da688}

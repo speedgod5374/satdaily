@@ -1,8 +1,3 @@
-/* Allo by Josh Puckett, SIL OFL 1.1. Original type files remain unmodified. */
-@font-face{font-family:Allo;src:url(AlloVariable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Allo;src:url(Allo-Oblique.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:Allo;src:url(Allo-SemiBoldOblique.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
-@font-face{font-family:Allo;src:url(Allo-BoldOblique.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
 :root,:root[data-theme="light"]{
  color-scheme:light;
  --paper:#fcfcfc;--bg:#fcfcfc;--card:#fff;--ink:#111111;--muted:#63666b;--line:#e4e5e7;--ctl:#d7dade;
@@ -11,9 +6,9 @@
  --success-ink:#177548;--success-fill:#e7f8ee;--success-solid:#177548;--error-ink:#b5203e;--error-fill:#fcecf0;--error-solid:#b5203e;
  --rad:19px;--radius:19px;--shadow:none;--prism-gutter:clamp(22px,4vw,56px);
 }
-html,body,html[data-theme="light"] body{font-family:Allo,system-ui,sans-serif;font-optical-sizing:auto;font-variation-settings:"ROND" 35;font-synthesis:none;color:var(--ink);background:var(--paper);font-size:16px;font-weight:400;line-height:1.45}
-button,input,textarea,select,html[data-theme="light"] button{font-family:Allo,system-ui,sans-serif;font-optical-sizing:auto;font-variation-settings:"ROND" 50}
-h1,h2,h3,#view h1,#view h2,#view h3,#view .subTitle h1{font-family:Allo,system-ui,sans-serif;font-optical-sizing:auto;font-variation-settings:"ROND" 65;letter-spacing:-.035em;color:var(--ink)}
+html,body,html[data-theme="light"] body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-optical-sizing:auto;color:var(--ink);background:var(--paper);font-size:16px;font-weight:400;line-height:1.45}
+button,input,textarea,select,html[data-theme="light"] button{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-optical-sizing:auto;}
+h1,h2,h3,#view h1,#view h2,#view h3,#view .subTitle h1{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-optical-sizing:auto;letter-spacing:-.035em;color:var(--ink)}
 h1,#view h1,#view .subTitle h1{font-size:clamp(34px,4vw,48px);font-weight:650;line-height:1.08}
 h2,#view h2{font-size:22px;font-weight:650;line-height:1.22}
 h3,#view h3{font-size:17px;font-weight:610;line-height:1.35;letter-spacing:-.018em}
@@ -24,7 +19,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .brand strong,.mobilebrand strong{font-weight:760}
 .brandmark,.prism-nav-brand .brandmark{width:33px;height:33px;border-radius:10px;background:#ffd000;display:grid;place-items:center;color:#111111}
 .brandmark i,.prism-nav-brand .brandmark i{display:none!important}
-.brandmark:before{content:"★";font-size:26px;line-height:1;font-weight:650;font-variation-settings:"ROND" 75}
+.brandmark:before{content:"★";font-size:26px;line-height:1;font-weight:650;}
 .sidebar nav button,nav.prism-nav:not([hidden]) button{font-size:15px;font-weight:540;color:#55585c;border-radius:11px}
 .sidebar nav button.active,nav.prism-nav:not([hidden]) button[aria-current]{background:#111111;color:white}
 .sidebar nav button.active:before,nav.prism-nav button[aria-current]:before{display:none}
@@ -39,17 +34,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .card.overview{background:#ffffff;border-color:#e1e3e6;box-shadow:none}
 .score-tools button{color:#3b3e43;background:#fcfcfc;border-color:#e4e5e7}
 .score-tools button:hover{background:#fff4c2}
-.total-value{font-family:Allo,system-ui,sans-serif;font-optical-sizing:auto;font-variation-settings:"ROND" 80;font-size:clamp(56px,18cqw,95px);line-height:1.08;letter-spacing:-.065em;font-weight:750;color:#111111;font-variant-numeric:tabular-nums}
+.total-value{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-optical-sizing:auto;font-size:clamp(56px,18cqw,95px);line-height:1.08;letter-spacing:-.065em;font-weight:750;color:#111111;font-variant-numeric:tabular-nums}
 .gap-note{font-weight:590;color:#745e00;font-size:clamp(14px,4cqw,18px)}.reading-total small{color:#666970}
-.dial strong,.part strong,.section-score b,.metric b,.nums b,.tiles b{font-family:Allo,system-ui,sans-serif;font-variation-settings:"ROND" 68;font-weight:620;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dial strong,.part strong,.section-score b,.metric b,.nums b,.tiles b{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:620;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .dial>div{color:#666970}.breakdown{border-color:#e7e8eb}
 .part>div{background:#e9eaec;height:7px}.part i{background:#0088ff}.part.rw i{background:#8051ce}
-.part>span:nth-child(2){font-weight:560;color:#25272b}.part strong small{font-family:Allo,system-ui,sans-serif;font-size:12px;color:#686b71}
+.part>span:nth-child(2){font-weight:560;color:#25272b}.part strong small{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:12px;color:#686b71}
 .shape.math,.part.math .shape{background:#e5f2ff;color:#005eb8}.shape.rw,.part.rw .shape{background:#f0eafa;color:#6140a6}.shape:not(.math):not(.rw){background:#f0f1f3;color:#55585c}
 .today-card{background:#8051ce;border:1px solid #8051ce;color:#111111;min-height:0;box-shadow:none;padding:25px;overflow:hidden;position:relative}
 .today-card .today-orbits{display:none}
 .today-card .eyebrow{font-weight:600;letter-spacing:0;text-transform:none;font-size:13px;color:#111111;display:inline-flex;border:1px solid #087b72;border-radius:999px;padding:4px 9px;background:transparent}
-.today-card h2{color:#111111;font-family:Allo,system-ui,sans-serif;font-weight:690;font-variation-settings:"ROND" 73;font-size:clamp(27px,3vw,35px);line-height:1.1;letter-spacing:-.045em;margin:16px 0 10px;max-width:100%}
+.today-card h2{color:#111111;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:690;font-size:clamp(27px,3vw,35px);line-height:1.1;letter-spacing:-.045em;margin:16px 0 10px;max-width:100%}
 .today-card p,.today-card .today-time{color:#153431;font-size:14px;line-height:1.5}
 .today-card .today-time{margin-top:16px;display:flex;align-items:center;gap:7px}
 .primary,.today-card .primary,button.go,.prismRun .dock .primary,.focus-primary{background:#111111;color:#fff;border:1px solid #111111;border-radius:12px;box-shadow:none;font-weight:600}
@@ -68,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mobile-nav button.active{background:#111111;color:#fff}
 .mobile-nav button.active:before{display:none}
 #view .reader,#view .reading{font-size:17px;line-height:1.7}
-#view .prismRun #prompt,.prismRun #prompt{font-family:Allo,system-ui,sans-serif;font-weight:400;font-variation-settings:"ROND" 25;font-size:18px;line-height:1.6;letter-spacing:-.012em}
+#view .prismRun #prompt,.prismRun #prompt{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:400;font-size:18px;line-height:1.6;letter-spacing:-.012em}
 body:has(.prismRun),body:has(.prismRun) #m,.runHead,.prismRun .dock{background:#fcfcfc!important;color:var(--ink)!important}
 .prismRun{--main:#111111;--blue:#005ec4;--ink:#111111}
 .prismRun #answers button.option,.prismRun #answers .option{border:1px solid #d8dade;border-radius:13px!important;background:#fff;color:var(--ink);font-size:16px;line-height:1.45}
@@ -103,7 +98,7 @@ body:has(.prismRun),body:has(.prismRun) #m,.runHead,.prismRun .dock{background:#
 #view .today-card p{font-size:15px}
 .prismRun .runHead .meter i,#view .prismRun .runHead .meter i{background:#0088ff!important}
 #reasonSheet::backdrop{background:#11111166}
-#view .prismRun .answerCopy{font-family:Allo,system-ui,sans-serif}
+#view .prismRun .answerCopy{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 .katex .mathnormal,.katex .mathit,.katex .mathrm,.katex .mord{font-variation-settings:normal}
 @media(max-width:660px){#view .today-card h2{font-size:29px}#view .today-card p{font-size:14px}}
 
@@ -112,13 +107,13 @@ body:has(.prismRun),body:has(.prismRun) #m,.runHead,.prismRun .dock{background:#
  --math:#0088ff;--math-text:#005eb8;--rw:#8051ce;--rw-text:#6140a6;--milestone:#ffd000;--punch:#b5203e;
  --rad:18px;--radius:18px;
 }
-body,html[data-theme="light"] body{background:var(--paper);font-variation-settings:"ROND" 35}
+body,html[data-theme="light"] body{background:var(--paper);}
 .brandmark,.prism-nav-brand .brandmark{border-radius:9px;background:var(--milestone);color:var(--ink)}
 .brandmark:before{font-size:25px}
 .sidebar,.mobile-nav,nav.prism-nav:not([hidden]){background:#fff!important}
 .sidebar nav button.active,.mobile-nav button.active,nav.prism-nav:not([hidden]) button[aria-current]{background:#111111;color:#fff}
 .card.overview{background:#fff;border:1px solid #dfe1e4;border-radius:19px}
-.total-value{font-weight:750;font-variation-settings:"ROND" 80;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.total-value{font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
 .gap-note{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#fff3b6;border-radius:7px;color:#554600;font-weight:600;line-height:1.3}
 .dial strong,.part strong,.section-score strong,.metric b{font-variant-numeric:tabular-nums}
 .part.math i,.section-score.math .bar i{background:var(--math)}
@@ -129,25 +124,25 @@ body,html[data-theme="light"] body{background:var(--paper);font-variation-settin
 .today-card.session-rw{background:#8051ce;border-color:#8051ce}
 .today-card.session-math{background:#55b4ff;border-color:#55b4ff}
 .today-card.session-complete{background:#ffd000;border-color:#ffd000}
-#view .today-card h2{font-size:clamp(27px,3vw,35px);font-weight:650;letter-spacing:-.04em;font-variation-settings:"ROND" 65}
+#view .today-card h2{font-size:clamp(27px,3vw,35px);font-weight:650;letter-spacing:-.04em;}
 .today-card .eyebrow{border:0;background:#ffffff6b;padding:5px 10px;font-size:13px;font-weight:550}
 .today-card .today-time,.today-card p{color:#142d30}
 .today-card .primary{font-weight:550}
-.primary,.today-card .primary,button.go,.prismRun .dock .primary,.focus-primary{font-weight:550;font-variation-settings:"ROND" 50}
+.primary,.today-card .primary,button.go,.prismRun .dock .primary,.focus-primary{font-weight:550;}
 .home-columns .schedule-card,.home-columns .paths-card,.home-columns .activity-card{border:0;border-top:1px solid #dfe1e4;background:transparent;border-radius:0;box-shadow:none;padding:20px 0 8px}
 .home-columns .card-head{margin-bottom:7px}
 .home-columns .subject-link{padding:15px 0}
-.subject-link h3{font-variation-settings:"ROND" 50;font-weight:600}
+.subject-link h3{font-weight:600}
 .metric{background:#f1f2f4;border-color:transparent;border-radius:12px}
 .accuracy-track .yes,.accuracy-legend i{background:#24925e}
 .accuracy-track .no,.accuracy-legend i.no{background:#b5203e}
 .accuracy-legend,.date,.part strong small{color:#63666b}
 .textbtn,.plain,.subtle{color:#005ec4}
-#view .reader,#view .reading,#view .reader .prose,#view .reading .prose,.reasonBody,#view .prismRun #prompt,.prismRun #prompt{font-variation-settings:"ROND" 25;font-weight:400}
+#view .reader,#view .reading,#view .reader .prose,#view .reading .prose,.reasonBody,#view .prismRun #prompt,.prismRun #prompt{font-weight:400}
 #view #answers button.option.active,#view .option.active,.prismRun #answers .option.active,.prismRun #answers .option.selected{background:#eaf4ff;border-color:#0088ff}
 #view #answers button.option.right,#view .option.right,.prismRun #answers .option.right{background:#e7f8ee;border-color:#27925d}
 #view #answers button.option.wrong,#view .option.wrong,.prismRun #answers .option.wrong{background:#fcecf0;border-color:#d9516c}
-#view .prismRun #answers .option .answerCopy{font-variation-settings:"ROND" 25}
+#view .prismRun #answers .option .answerCopy{}
 body:has(.prismRun),body:has(.prismRun) #m,.runHead,.prismRun .dock,#reasonSheet{background:#fcfcfc!important}
 #view .prismRun .runHead .meter i,.prismRun .runHead .meter i{background:var(--math)!important}
 #view .prismRun .runHead .meter,.prismRun .runHead .meter{background:#ebedf0}

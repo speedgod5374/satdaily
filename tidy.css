@@ -1,0 +1,111 @@
+/* Keep the score, study plan and history at their natural heights. */
+html body #view :is(.dashboard-grid,.analytics-grid,.columns,.stack){gap:14px;align-items:start;min-width:0}
+html body #view .dashboard-grid>.card,html body #view .columns .card{padding:16px;min-height:0;box-sizing:border-box;max-width:100%}
+html body #view .card :is(h2,.card-head h2),html body #view .dashboard-grid .card h2,html body #view .analytics-grid .card h2,html body #view .insight-grid .card h2{font-size:16px;font-weight:600;line-height:1.3;color:var(--ink)!important;margin:0}
+html body #view .score-card.overview{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-content:normal;gap:12px;height:auto;min-height:0}
+html body #view .score-card :is(.score-tools,.reading-total,.breakdown){margin:0;padding:0;min-height:0;gap:10px}
+html body #view .score-card .reading-total{display:flex;align-items:center;justify-content:space-between}
+html body #view .score-card .dial{width:39%;max-width:142px}
+html body #view .score-card .reading-total .gap-note:not(.reached),html body #view .score-card .reading-total .gap-note.reached{display:block;color:var(--ink)!important;background:transparent!important;padding:0;margin:5px 0;font-size:14px;font-weight:500}
+html body #view .score-card .part{padding:11px;gap:5px;min-width:0}
+html body #view .score-card .part>span:nth-child(2){font-size:13px;line-height:1.25;font-weight:550;color:var(--ink)!important}
+html body #view .score-card .part.math i{background:var(--math-chart)}
+html body #view .score-card .part.rw i{background:var(--rw-chart)}
+html body #view .score-card .dial circle:first-of-type{fill:var(--muted)}
+html body #view .card .subject-link{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 12px;min-height:52px;text-align:left;box-shadow:none;min-width:0;width:100%;max-width:100%}
+html body #view .practice-list .subject-link:first-child{margin:0}
+html body #view .card .subject-link h3{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.35;font-weight:550;overflow-wrap:anywhere}
+html body #view .card .subject-link .shape{width:30px;height:30px;flex:none;border-radius:8px}
+html body #view .card .subject-link .shape svg{width:18px;height:18px}
+html body #view .card .subject-link>svg,.test-record svg{width:16px;height:16px;flex:none;color:var(--muted)}
+html body #view .card .row-count{font-size:13px;line-height:1.35;text-align:right;max-width:39%;color:var(--ink);font-variant-numeric:tabular-nums}
+html body #view .plan-tiles{grid-template-columns:1fr;margin:0;gap:0}
+html body #view .plan-headline,.session-result{margin:12px 0;line-height:1.2}
+.session-result{font-size:24px;font-weight:550}
+html body #view .card .status-chip{padding:0;background:none;font-size:14px}
+html body #view .card .status-chip:empty{display:none}
+html body #view .today-card .wide{margin:4px 0 0}
+html body #view .card .primary.wide{width:100%;max-width:100%;box-sizing:border-box;min-height:42px;padding:10px}
+html body #view .card-head{min-height:34px;margin:0 0 8px}
+html body #view .card-head .textbtn{margin:0;padding:4px 0;font-size:14px}
+html body #view .plan-key{gap:8px 14px;font-size:13px}
+html body #view .card .plan-headline strong small,html body #view .chart-headline span{font-size:15px;color:var(--ink)!important}
+html body #view .reasons{margin:14px 0 0;font-size:14px;line-height:1.5}
+.reasons summary{cursor:pointer}
+.test-record{display:flex;width:100%;align-items:center;gap:12px;padding:14px;background:var(--surface);color:var(--ink);border:none;border-radius:10px;font-size:15px}
+.test-record strong{margin-left:auto;font-size:22px}
+#view h1:focus{outline:none}
+#menu svg{display:block;margin:auto}
+html body #menu{padding:0;box-shadow:none}
+html body #view .card .subject-link:hover,.test-record:hover{box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:760px){html body #view .columns,html body #view .dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}html body #view .columns .card,html body #view .dashboard-grid>.card{padding:14px;width:100%}}
+@media(max-width:480px){html body #view .score-card .part{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}html body #view .score-card .part .shape{display:none}html body #view .score-card .part>div:last-child{width:100%}html body #view .score-card .part strong{margin:0;font-size:21px}html body #view .score-card .part>span:nth-child(2){font-size:12px}html body #view .card .subject-link{gap:8px;padding:9px}html body #view .card .subject-link h3{font-size:14px}}
+
+/* Separate related values from controls, and let each column flow independently. */
+html body .shell main{--space:clamp(12px,1.2vw,18px);--pad:clamp(14px,1.35vw,20px);min-width:0}
+html body #view :is(.dashboard-grid,.columns,.stack,.analytics-grid,.insight-grid,.study-column,.score-column,.activity-pair){display:grid;align-content:start;align-items:start;min-width:0;gap:var(--space);margin:0}
+html body #view :is(.dashboard-grid,.columns,.activity-pair){grid-template-columns:repeat(2,minmax(0,1fr))}
+html body #view :is(.study-column,.score-column,.stack,.analytics-grid){grid-template-columns:minmax(0,1fr)}
+html body #view :is(.activity-pair,.metric-strip){grid-column:1/-1}
+html body #view :is(.columns,.insight-grid)+:is(.insight-grid,.analytics-grid){margin-top:var(--space)}
+html body #view :is(.dashboard-grid,.columns,.analytics-grid,.insight-grid,.practice-list) .card{padding:var(--pad);border-radius:16px;height:auto;min-height:0;margin:0;min-width:0;box-sizing:border-box}
+html body #view .heading{margin:0 0 var(--space);padding:0;min-height:0}
+html body #view .heading h1{margin:0;line-height:1.18}
+html body #view .card .stat-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px 8px}
+html body #view .card .stat-head select{grid-column:2;grid-row:1/3;align-self:start;min-height:36px;padding:6px 8px;font-size:13px;max-width:108px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px}
+html body #view .card .stat-head :is(strong,.chart-headline),html body #view .card .plan-headline,html body #view .card .insight-value,html body #view .card .session-result{margin:0;padding:0;line-height:1.05;font-variant-numeric:tabular-nums}
+html body #view .card .stat-head strong{font-size:32px;font-weight:560;display:block;letter-spacing:-1px!important}
+html body #view .card .stat-head .chart-headline{align-items:baseline;gap:6px}
+html body #view .card .stat-head h2{line-height:1.2}
+html body #view .card :is(.card-head,.score-tools){margin:0;min-height:0;gap:6px;align-items:center}
+html body #view .card :is(.card-head,.score-tools) button.textbtn{min-height:0;line-height:1.3;padding:2px 0}
+html body #view .card :is(.card-head,h2)+:is(.insight-value,.session-result,.plan-headline,.chart-headline){margin:3px 0 12px}
+html body #view .card .card-head+.test-record{margin-top:10px}
+html body #view .card .card-head+.subject-link,html body #view .card h2+.subject-link{margin-top:10px}
+html body #view .card .plan-key{margin:0}
+html body #view .card .plan-mix{margin:0 0 7px}
+html body #view .card .study-launch{margin:10px 0 0;font-size:15px}
+html body #view .score-card.overview{gap:8px}
+html body #view .score-card .reading-total{margin:0;min-height:0}
+html body #view .score-card .total-value{font-size:clamp(36px,4vw,48px);line-height:1.04;margin:0}
+html body #view .score-card .dial{width:36%;max-width:124px}
+html body #view .score-card .reading-total>div:first-child>small{margin:0}
+html body #view .score-card .part{padding:10px;gap:4px 8px}
+html body #view .score-card .part strong{line-height:1.15}
+html body #view .metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--panel);border-radius:16px;padding:var(--pad);margin:0}
+html body #view .glance{display:flex;align-items:center;gap:10px;padding:0 12px;border-left:1px solid var(--line);min-width:0}
+html body #view .glance:first-child{padding-left:0;border:0}
+html body #view .glance small{font-size:13px;line-height:1.2}
+html body #view .glance strong{margin:3px 0 0;line-height:1.05}
+html body #view .activity-pair{align-items:stretch}
+html body #view .historyBars .bars{margin:18px 0 12px}
+html body #view .historyBars .bars button>i{height:151px}
+html body #view .heat-labels{margin:13px 0 5px}
+html body #view .heat-cell{height:20px}
+html body #view .heat-footer{margin-top:10px}
+html body #view .chart-key{margin:6px 0 0}
+html body #view .backup-link{margin:var(--space) 0 0}
+html body #view .card .event{padding-block:12px;margin:0}
+html body #view .card .section-gap{margin-top:12px}
+html body #view .card .subject-link:first-child{margin-top:0}
+html body #view .card .subject-link h3{line-height:1.25;font-weight:600}
+html body #view .practice-list{max-width:840px}
+html body :is(#prefs,#scoreDialog,#historyDialog,#searchDialog){box-sizing:border-box;max-width:calc(100vw - 24px);max-height:90dvh;overflow:auto}
+html body #prefs form{gap:12px}
+@media(max-width:1100px){html body #view .glance .metric-icon{display:none}}
+@media(max-width:760px){
+ html body #view :is(.dashboard-grid,.columns,.activity-pair){grid-template-columns:minmax(0,1fr)}
+ html body #view :is(.study-column,.score-column){display:contents}
+ html body #view .dashboard-plan{order:1}html body #view .score-card{order:2}html body #view .paths-card{order:3}html body #view .metric-strip{order:4}html body #view .activity-pair{order:5}html body #view .trend-card{order:6}
+ html body #view .stack .score-card{order:0}
+ html body #view .metric-strip{grid-template-columns:1fr 1fr;gap:14px 8px}
+ html body #view .glance{padding:0;border:none}
+ html body #view .historyBars .bars button>i{height:118px}
+ html body #view .heat-cell{height:17px}
+ html body #view .activity-pair{align-items:start}
+ html body #view .card .stat-head strong{font-size:29px}
+ html body #view .card .stat-head select{min-height:38px;padding-inline:5px}
+}
+html body #view .score-column .metric-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+html body #view .score-column .glance{padding:0;border:0}
+html body #view .card .plan-tiles{margin-top:10px}

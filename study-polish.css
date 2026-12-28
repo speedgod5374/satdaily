@@ -1,6 +1,6 @@
 /* Layout layer for the existing Atlas learning renderer. All learning handlers are retained. */
 
-html[data-theme="light"] body{background:var(--paper);color:var(--ink);font-family:Allo,system-ui,sans-serif;font-size:16px;font-weight:400;font-variant-numeric:normal;-webkit-font-smoothing:antialiased}
+html[data-theme="light"] body{background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;font-weight:400;font-variant-numeric:normal;-webkit-font-smoothing:antialiased}
 html[data-theme="light"] body:has(nav.prism-nav:not([hidden])){display:block}
 body #m,body #m:not(.focus),body #m.focus{min-width:0;width:100%;max-width:1060px;margin:auto;padding:26px var(--prism-gutter) 40px}
 body:has(nav[hidden]) #m:not(:has(.prismRun)){max-width:790px;padding:24px var(--prism-gutter) max(24px,env(safe-area-inset-bottom))}
@@ -61,7 +61,7 @@ button:not(.option):not(.plain):not(.go):not(.primary){border-radius:12px}
 #view .unitHeading .motif{background:#9188ce;padding:6px;border-radius:12px;max-width:70px;height:55px}
 #view .unitLessons{padding:0 17px}
 #view .stats{gap:10px}
-#view .stats b,.big,.scoreBig{font-family:Allo,sans-serif;font-weight:400;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+#view .stats b,.big,.scoreBig{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-weight:400;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
 #view .stats>div{min-width:0;padding:10px 12px;background:#f4f4f8;border-radius:12px}
 #view .stats small{font-size:14px}
 #view .meter i,.scoreLine div{background:#7770c9}
@@ -130,3 +130,14 @@ body:has(.prismRun) #m{padding:0!important}
 html:has(#reasonSheet[open]),body:has(#reasonSheet[open]){overflow:hidden;overscroll-behavior:none}
 #reasonSheet[open]{overflow:hidden;max-height:84dvh}
 #reasonSheet .reasonBody{flex:1 1 auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* Study workspace spacing, independent of the drawing canvas and math layout. */
+#m #view>.stack{gap:clamp(12px,1.2vw,18px);min-width:0}
+#m #view>.stack>.box:not(.reader,.taskSheet){padding:clamp(14px,1.35vw,20px);min-width:0}
+#m #view .stats>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#m #view .stats>div :is(b,small){margin:0;line-height:1.2}
+#m #view .prismRun #answers{display:grid;gap:10px}
+#m #view .prismRun #answers>.row{margin:0;min-width:0;gap:8px}
+#m #view .prismRun .dockActions{gap:10px}
+#m #view .reader :is(h2,h3){margin-block:1.2em .4em}
+#m #view .reader :is(h2,h3)+p{margin-top:0}
+@media(max-width:600px){#m #view .stats{gap:6px}#m #view .stats>div{padding:9px 6px}#m #view .prismRun .runHead{gap:8px}}

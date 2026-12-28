@@ -24,16 +24,16 @@ function scoreDate(q){
 function scoreDial(total){
  const fraction=Math.max(0,Math.min(1,(total-400)/1200))
  const at=(t,r)=>{const a=(142+256*t)*Math.PI/180;return [100+r*Math.cos(a),100+r*Math.sin(a)]}
- const tick=(i,n)=>{const a=at(i/n,71),b=at(i/n,89);return '<path d="M'+a.join(' ')+'L'+b.join(' ')+'" stroke="'+(i/n<=fraction&&total?'#34383d':'#e6e8eb')+'"/>'}
+ const tick=(i,n)=>{const a=at(i/n,71),b=at(i/n,89);return '<path d="M'+a.join(' ')+'L'+b.join(' ')+'" stroke="'+(i/n<=fraction&&total?(total>=state.goal?'var(--good)':'var(--goal-progress)'):'var(--track)')+'"/>'}
  const [x,y]=at(fraction,80),[gx,gy]=at((state.goal-400)/1200,98)
- return `<div class="dial" role="img" aria-label="SAT scale 400 to 1600. ${total?'Score '+total+'. ':''}Goal ${state.goal}"><svg viewBox="0 0 200 164" aria-hidden="true"><g stroke-width="4.4" stroke-linecap="round">${Array.from({length:53},(_,i)=>tick(i,52)).join('')}</g><circle cx="${gx}" cy="${gy}" r="4" fill="#d59b00"/>${total?'<circle cx="'+x+'" cy="'+y+'" r="8" stroke="white" stroke-width="3" fill="#111111"/>':''}</svg><div>Goal<strong>${state.goal}</strong></div></div>`
+ return `<div class="dial" role="img" aria-label="SAT scale 400 to 1600. ${total?'Score '+total+'. ':''}Goal ${state.goal}"><svg viewBox="0 0 200 164" aria-hidden="true"><g stroke-width="4.4" stroke-linecap="round">${Array.from({length:53},(_,i)=>tick(i,52)).join('')}</g><circle cx="${gx}" cy="${gy}" r="4" fill="var(--target)"/>${total?'<circle cx="'+x+'" cy="'+y+'" r="8" stroke="white" stroke-width="3" fill="'+(total>=state.goal?'var(--good)':'var(--marker)')+'"/>':''}</svg><div>Goal<strong>${state.goal}</strong></div></div>`
 }
 function scoreCard(){
  const q=state.score,t=q&&points(q),n=state.history.length
  const section=(type,name,v)=>`<div class="part ${type}">${shape(type)}<span>${name}</span><strong>${v??'—'}<small> / 800</small></strong><div><i style="width:${v?(v-200)/6:0}%"></i></div></div>`
- return `<section class="card score-card overview"><div class="score-tools"><h2>${n>1?'Latest score':n?'Baseline score':'Practice score'}</h2><div>${n?'<button onclick="openHistory()" aria-label="View score history">'+icon('history')+'</button>':''}<button onclick="openScore()" aria-label="Record score">${icon('plus')}</button></div></div>
+ return `<section class="card score-card overview"><div class="score-tools"><h2>${n>1?'Latest Score':n?'Baseline Score':'Practice Score'}</h2><div>${n?'<button onclick="openHistory()" aria-label="View score history">'+icon('history')+'</button>':''}<button onclick="openScore()" aria-label="Record score">${icon('plus')}</button></div></div>
  <div class="reading-total"><div><div class="total-value">${t??'—'}</div>${q?'<div class="gap-note'+(t>=state.goal?' reached':'')+'">'+(t>=state.goal?'Goal reached':(state.goal-t)+' points to goal')+'</div><small>'+scoreDate(q)+'</small>':'<small>No practice test recorded.</small>'}</div>${scoreDial(t)}</div>
- <div class="breakdown">${section('math','Math',q?.m)}${section('rw','Reading &amp; writing',q?.r)}</div></section>`
+ <div class="breakdown">${section('math','Math',q?.m)}${section('rw','Reading &amp; Writing',q?.r)}</div></section>`
 }
 function openHistory(){
  const list=state.history, recent=list.slice(-8),n=recent.length
@@ -43,10 +43,15 @@ function openHistory(){
  $('historyDialog').showModal()
 }
 function accuracyChart(){const n=state.done,yes=n?Math.max(0,Math.min(100,state.correct/n*100)):0;return '<div class="accuracy-chart"><div class="accuracy-track" role="img" aria-label="'+state.correct+' correct, '+Math.max(0,n-state.correct)+' incorrect">'+(n?'<i class="yes" style="width:'+yes+'%"></i><i class="no" style="width:'+(100-yes)+'%"></i>':'')+'</div><div class="accuracy-legend"><span><i></i>'+state.correct+' correct</span><span><i class="no"></i>'+Math.max(0,n-state.correct)+' incorrect</span></div></div>'}
-function sectionChart(){const q=state.score;return '<section class="card"><div class="card-head"><h2>Section scores</h2><small>200–800 scale</small></div>'+(q?'<div class="section-chart">'+[['math','Math',q.m],['rw','Reading & writing',q.r]].map(([type,label,v])=>'<div class="section-score '+type+'">'+shape(type)+'<span class="label">'+label+'</span><strong>'+v+'</strong><div class="bar" role="img" aria-label="'+label+': '+v+' of 800"><i style="width:'+((v-200)/6)+'%"></i></div></div>').join('')+'</div>':'<p class="muted">No practice-test score recorded.</p><button class="textbtn" onclick="openScore()">Record score</button>')+'</section>'}
+function sectionChart(){const q=state.score;return '<section class="card"><div class="card-head"><h2>Section Scores</h2><small>200–800 scale</small></div>'+(q?'<div class="section-chart">'+[['math','Math',q.m],['rw','Reading & Writing',q.r]].map(([type,label,v])=>'<div class="section-score '+type+'">'+shape(type)+'<span class="label">'+label+'</span><strong>'+v+'</strong><div class="bar" role="img" aria-label="'+label+': '+v+' of 800"><i style="width:'+((v-200)/6)+'%"></i></div></div>').join('')+'</div>':'<p class="muted">No practice-test score recorded.</p><button class="textbtn" onclick="openScore()">Record Score</button>')+'</section>'}
 function activityCard(){return '<section class="card activity-card"><div class="card-head"><h2>Practice activity</h2><button class="textbtn" onclick="go(\'progress\')">Details</button></div><div class="metrics"><div class="metric"><small>Questions</small><b>'+state.done+'</b></div><div class="metric"><small>Accuracy</small><b>'+(state.done?Math.round(state.correct/state.done*100)+'%':'—')+'</b></div></div>'+accuracyChart()+'<small class="section-gap" style="display:block">SAT practice recorded on this device.</small></section>'}
-function home(){return header('Today')+'<div class="columns home-columns"><div class="stack left-stack">'+scoreCard()+scheduleCard()+'</div><div class="stack right-stack">'+sessionCard()+pathsCard()+activityCard()+'</div></div>'+note()}
-function progress(){return header('Your progress','','<button class="subtle" onclick="enterStudy(\'stats\')">Analytics</button>')+'<div class="columns"><div class="stack">'+scoreCard()+'<section class="card"><h2>Practice performance</h2><div class="metrics section-gap"><div class="metric"><small>Questions answered</small><b>'+state.done+'</b></div><div class="metric"><small>Correct</small><b>'+state.correct+'</b></div></div>'+accuracyChart()+'<p class="muted section-gap">Your baseline score remains separate from practice results.</p></section>'+sectionChart()+'</div><div class="stack"><section class="card"><h2>Score milestones</h2><div class="timeline milestone-list section-gap">'+[1500,1550,1600].map((v,i)=>'<div class="event '+(state.score&&points(state.score)>=v?'milestone-reached':state.goal===v?'milestone-target':'milestone-ahead')+'"><div class="event-time"><strong>'+v+'</strong></div><div class="event-main"><h3>'+['First milestone','Next milestone','Final goal'][i]+'</h3><small>'+(state.score?(points(state.score)>=v?'Milestone achieved':(v-points(state.score))+' points to go'):'No score recorded')+'</small></div><span class="pill">'+(state.score&&points(state.score)>=v?'Reached':state.goal==v?'Target':'Ahead')+'</span></div>').join('')+'</div></section><section class="card"><h2>Review priorities</h2>'+(state.review.length?[...new Set(state.review)].map(x=>'<div class="event review"><div></div><div class="event-main"><h3>'+x+'</h3><small>Revisit the strategy</small></div><span class="pill">Review</span></div>').join(''):'<p class="empty-note">Answer questions to build your review list.</p>')+'<button class="textbtn" onclick="enterStudy(\'review\')">Review mistakes</button></section></div></div>'+note()}
+function home(){
+ return header("Today")+`<div class="desk dashboard-grid">
+ <div class="study-column">${dashboardPlan()}${pathsCard()}</div>
+ <div class="score-column">${scoreCard()}${scoreTrend()}${dashboardMetrics()}</div>
+ <div class="activity-pair">${weekly()}${heatmap()}</div></div>`+note()
+}
+function progress(){return header('Your Progress','','<button class="subtle" onclick="enterStudy(\'stats\')">Analytics</button>')+'<div class="columns"><div class="stack">'+scoreCard()+'<section class="card"><h2>Practice Performance</h2><div class="metrics section-gap"><div class="metric"><small>Questions Answered</small><b>'+state.done+'</b></div><div class="metric"><small>Correct</small><b>'+state.correct+'</b></div></div>'+accuracyChart()+'<p class="muted section-gap">Your baseline score remains separate from practice results.</p></section>'+sectionChart()+'</div><div class="stack"><section class="card"><h2>Score Milestones</h2><div class="timeline milestone-list section-gap">'+[1500,1550,1600].map((v,i)=>'<div class="event '+(state.score&&points(state.score)>=v?'milestone-reached':state.goal===v?'milestone-target':'milestone-ahead')+'"><div class="event-time"><strong>'+v+'</strong></div><div class="event-main"><h3>'+['First milestone','Next milestone','Final goal'][i]+'</h3><small>'+(state.score?(points(state.score)>=v?'Milestone achieved':(v-points(state.score))+' points to go'):'No score recorded')+'</small></div><span class="pill">'+(state.score&&points(state.score)>=v?'Reached':state.goal==v?'Target':'Ahead')+'</span></div>').join('')+'</div></section><section class="card"><h2>Review Priorities</h2>'+(state.review.length?[...new Set(state.review)].map(x=>'<div class="event review"><div></div><div class="event-main"><h3>'+x+'</h3></div><span class="pill">Review</span></div>').join(''):'<p class="empty-note">Answer questions to build your review list.</p>')+'<button class="textbtn" onclick="enterStudy(\'review\')">Review mistakes</button></section></div></div>'}
 let engine,st,d,state={},current='home',planData,focus,profiles,completed
 const modeMap={auto:'auto',math:'desktop',rw:'phone',balanced:'balanced'}
 const safe=x=>st.esc(String(x))
@@ -68,10 +73,10 @@ function sync(){
  profiles=st.evidence();planData=d.daily||st.layout(d.minutes||20,profiles);focus=profiles.find(x=>x.id===planData.focus)||profiles[0]
  completed=!d.daily&&d.dailyDone?.date===st.day()
  $('sideGoal').textContent='Goal: '+state.goal
- const ring=document.querySelector('.small-orbit');if(ring){const pct=state.score?Math.max(0,Math.min(100,(points(state.score)-400)/(state.goal-400)*100)):0;ring.style.setProperty('--goal-fill',pct+'%');ring.setAttribute('aria-hidden','true')}
+ const ring=document.querySelector('.small-orbit');if(ring){const pct=state.score?Math.max(0,Math.min(100,(points(state.score)-400)/(state.goal-400)*100)):0;ring.style.setProperty('--goal-fill',pct+'%');ring.style.setProperty('--ring-fill',pct===100?'var(--good)':'var(--goal-progress)');ring.setAttribute('aria-hidden','true')}
  document.querySelector('.date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
 }
-function go(page){current=page;renderNav();render();window.scrollTo(0,0)}
+function go(page){current=page;renderNav();render();$('crumb').textContent=nav.find(n=>n[0]===page)?.[1]||'Today';window.scrollTo(0,0)}
 function closeStudy(){leaveStudyFor(current)}
 function leaveStudyFor(page){st.leave();document.body.classList.remove('studying');engine.document.getElementById('m').replaceChildren();go(page)}
 function prismNav(tab){const active=({Home:current,Learn:'library',Practice:'practice',Review:'practice',Progress:'progress',Settings:''})[tab];return '<div class="prism-nav-brand">'+document.querySelector('.brand').innerHTML+'</div>'+nav.map(([key,label])=>'<button data-prism-page="'+key+'" '+(active===key?'aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></button>').join('')+'<div class="prism-nav-goal">Goal: '+state.goal+'</div>'}
@@ -82,31 +87,45 @@ function enterStudy(action,id){
  routes[action]()
  if(engine.document.getElementById('m').childElementCount){document.body.classList.add('studying');engine.focus()}else closeStudy()
 }
-function row(title,sub,action,id,type='rw'){if(action!=='lesson')type=({daily:'practice',resume:'practice',adaptive:'practice',custom:'sliders',review:'bookmark',timed:'clock',more:'practice'})[action]||type;return `<button class="subject-link" onclick="enterStudy('${action}',${id??0})">${shape(type)}<div><h3>${safe(title)}</h3><small>${safe(sub)}</small></div>${icon('chevron')}</button>`}
-function note(){return '<button class="textbtn" onclick="enterStudy(\'backup\')">Export or restore progress</button>'}
+function row(title,sub,action,id,type='rw'){
+ if(action!=='lesson')type=({daily:'practice',resume:'practice',adaptive:'practice',custom:'sliders',review:'bookmark',timed:'clock',more:'library'})[action]||type
+ const label=title.replace(/\b[a-z]+\b/g,(w,i)=>i&&['a','an','of','to','and','in','the','for','with','on','or','at','by'].includes(w)?w:w[0].toUpperCase()+w.slice(1))
+ const detail=action==='review'&&sub.includes('retention checks')?sub.split(' ')[0]+' planned':action==='review'? [st.queue(0).length+' due',st.queue(0,true).length?st.queue(0,true).length+' mistake'+(st.queue(0,true).length===1?'':'s'):''].filter(Boolean).join(' · '):action==='daily'?sub.split(' questions')[0]+(sub.startsWith('Question ')?'':sub.startsWith('1 ')?' question':' questions'):action==='lesson'&&sub.startsWith('Completed · ')?'Completed':action==='lesson'&&sub.includes(' evidence')&&sub.includes(' · ')?sub.split(' · ')[0]:''
+ return `<button class="subject-link" onclick="enterStudy('${action}',${id??0})">${shape(type)}<h3>${safe(label)}</h3>${detail?'<span class="row-count">'+safe(detail)+'</span>':''}${icon('chevron')}</button>`
+}
+function reasons(){return '<details class="reasons"><summary>Why these skills?</summary>'+profiles.slice(0,5).map(x=>'<p><b>'+safe(x.name)+'</b> — '+safe(x.why)+'</p>').join('')+'</details>'}
+function note(){return '<button class="textbtn backup-link" onclick="enterStudy(\'backup\')">Export or restore progress</button>'}
 function sessionCard(){
  const p=planData,r=d.pausedDaily||(d.run?.mode==='Daily plan'?d.run:null)
- return `<section class="card today-card ${completed?'session-complete':focus.rw?'session-rw':'session-math'}"><div class="today-orbits"></div><div class="session-status"><span class="eyebrow">${completed?'Session complete':d.daily?'In progress':'Up next'}</span>${completed?'':`<span class="session-subject">${shape(focus.rw?'rw':'math')}<span>${focus.rw?'Reading &amp; writing':'Math'} focus</span></span>`}</div><h2>${completed?'Nice work today.':safe(focus.l.name)}</h2><p>${completed?d.dailyDone.w+' of '+d.dailyDone.n+' correct':r?'Question '+(r.k+1)+' of '+r.set.length:safe(p.why)}</p><div class="today-time">${icon('clock')}${p.minutes} min · ${p.rw} Reading & writing · ${p.slots.length-p.rw} Math</div><button class="primary wide" onclick="enterStudy('daily')">${d.daily?'Resume plan':completed?'Practice again':'Start today’s session'}</button></section>`
+ return `<section class="card today-card"><h2>${completed?'Session Complete':r?'Session in Progress':'Next Session'}</h2><div class="session-result">${completed?d.dailyDone.w+' of '+d.dailyDone.n+' correct':r?'Question '+(r.k+1)+' of '+r.set.length:p.minutes+' min · '+p.slots.length+' questions'}</div><button class="primary wide" onclick="enterStudy('daily')">${d.daily?'Resume Plan':completed?'Practice Again':'Start Session'}</button></section>`
 }
 function scheduleCard(){
  const p=planData
- return `<section class="card schedule-card"><div class="card-head"><h2>Today’s plan</h2><button class="textbtn" onclick="openPrefs()">Adjust</button></div>${row(focus.l.name,p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',(p.slots.length-p.review)+' questions selected by skill and difficulty','daily',0,'math')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due today','review')}</section>`
+ return `<section class="card schedule-card"><div class="card-head"><h2>Today’s Plan</h2><button class="textbtn" onclick="openPrefs()">Adjust</button></div>${row(focus.l.name,p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',(p.slots.length-p.review)+' questions selected by skill and difficulty','daily',0,'math')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due today','review')}</section>`
 }
-function pathsCard(){return '<section class="card paths-card"><div class="card-head"><h2>Continue learning</h2><button class="textbtn" onclick="go(\'library\')">All lessons</button></div>'+st.plan(0).slice(0,2).map(l=>row(l.name,l.u,'lesson',l.id,profiles.find(x=>x.l.id===l.id)?.rw?'rw':'math')).join('')+'</section>'}
-function plan(){return header('Study plan')+`<div class="columns"><div class="stack">${sessionCard()}${scheduleCard()}</div><section class="card"><h2>Skill priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}</section></div>`}
-function practice(){return header('Practice')+`<div class="columns"><section class="card">${st.pending?row('Resume '+st.pending,'Continue your saved set','resume'):''}${d.pausedDaily?row('Resume daily plan',focus.l.name,'daily'):''}${row('Adaptive practice','A mixed set based on recent performance','adaptive')}${row('Custom practice','Choose skills, difficulty and length','custom',0,'math')}${row('Spaced review',st.queue(0).length+' due · '+st.queue(0,true).length+' mistakes','review')}</section><section class="card">${row('Timed assessments','Practice under time pressure','timed',0,'math')}${row('More practice','Full tests, topics and explanation pilot','more')}</section></div>`}
-function library(){const pool=st.ls(0);return header('Learning library',pool.length+' SAT lessons','<button class="subtle" onclick="enterStudy(\'library\')">All courses</button>')+'<div class="columns">'+[true,false].map(rw=>'<section class="card"><h2>'+(rw?'Reading & writing':'Math')+'</h2>'+pool.filter(l=>profiles.find(x=>x.l.id===l.id)?.rw===rw).map(l=>row(l.name,(d.done[l.id]?'Completed · ':'')+l.u,'lesson',l.id,rw?'rw':'math')).join('')+'</section>').join('')+'</div>'}
+function pathsCard(){return '<section class="card paths-card"><div class="card-head"><h2>Continue Learning</h2><button class="textbtn" onclick="go(\'library\')">All Lessons</button></div>'+st.plan(0).slice(0,2).map(l=>row(l.name,l.u,'lesson',l.id,profiles.find(x=>x.l.id===l.id)?.rw?'rw':'math')).join('')+'</section>'}
+function plan(){return header('Study Plan')+`<div class="columns"><div class="stack">${sessionCard()}${scheduleCard()}</div><section class="card"><h2>Skill Priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}${reasons()}</section></div>`}
+function practice(){return header('Practice')+`<div class="practice-list"><section class="card">${st.pending?row('Resume '+st.pending,'Continue your saved set','resume'):''}${d.pausedDaily?row('Resume Daily Plan',focus.l.name,'daily'):''}${row('Adaptive practice','A mixed set based on recent performance','adaptive')}${row('Custom practice','Choose skills, difficulty and length','custom',0,'math')}${row('Spaced review',st.queue(0).length+' due · '+st.queue(0,true).length+' mistakes','review')}${row('Timed assessments','Practice under time pressure','timed',0,'math')}${row('Full Tests and Topics','Full tests, topics and explanation pilot','more')}</section></div>`}
+function library(){const pool=st.ls(0);return header('Learning Library','')+'<div class="columns">'+[true,false].map(rw=>'<section class="card"><h2>'+(rw?'Reading & Writing':'Math')+'</h2>'+pool.filter(l=>profiles.find(x=>x.l.id===l.id)?.rw===rw).map(l=>row(l.name,(d.done[l.id]?'Completed · ':'')+l.u,'lesson',l.id,rw?'rw':'math')).join('')+'</section>').join('')+'</div>'}
 function render(){
  sync();$('view').innerHTML=({home,plan,practice,progress,library}[current])()
- if(current==='progress')$('view').querySelector('.stack:last-child').insertAdjacentHTML('afterbegin','<section class="card"><h2>Skill mastery</h2>'+profiles.slice(0,3).map(x=>row(x.name,x.label==='Insufficient evidence'?x.label:x.label+' · '+x.confidence+' evidence','lesson',x.l.id,x.rw?'rw':'math')).join('')+'<button class="textbtn" onclick="enterStudy(\'mastery\')">Full skill and score report</button></section>')
+ if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend',insightCards());
+ if(current==='progress')$('view').insertAdjacentHTML('beforeend','<div class="desk analytics-grid"><div class="activity-pair">'+weekly()+heatmap()+'</div>'+scoreTrend()+'</div>'+note());
+ if(current==='progress')$('view').querySelector('.stack:last-child').insertAdjacentHTML('afterbegin','<section class="card"><h2>Skill Mastery</h2>'+profiles.slice(0,3).map(x=>row(x.name,x.label==='Insufficient evidence'?x.label:x.label+' · '+x.confidence+' evidence','lesson',x.l.id,x.rw?'rw':'math')).join('')+'<button class="textbtn" onclick="enterStudy(\'mastery\')">Full skill and score report</button></section>')
 }
 function openPrefs(){
  if(!st)return
+ const effects=engine.practiceEffects(),display=display1600.read()
+ $('appearance').value=display.mode||'light';$('quiet').checked=!!display.quiet
+ $('sounds').checked=effects.sound;$('celebrate').checked=effects.confetti
  $('duration').value=(d.minutes||20)+' minutes';$('focus').value=Object.keys(modeMap).find(k=>modeMap[k]===d.deviceMode)||'auto';if(!Array.from($('goal').options).some(x=>+x.value===state.goal))$('goal').add(new Option(state.goal,state.goal));$('goal').value=state.goal;$('prefs').returnValue='';$('prefs').showModal()
 }
 $('prefBtn').innerHTML=icon('sliders');$('prefBtn').onclick=openPrefs
 $('prefs').querySelector('form').insertAdjacentHTML('beforeend','<button class="textbtn" value="backup">Export or restore progress</button><button class="textbtn" value="settings">More settings</button>')
-$('prefs').onclose=()=>{const v=$('prefs').returnValue;if(v==='backup'||v==='settings')return enterStudy(v);if(v!=='save')return;d.minutes=parseInt($('duration').value);d.deviceMode=modeMap[$('focus').value];engine.profile.target=+$('goal').value;engine.persistProfile();st.save();render()}
+$('prefs').onclose=()=>{const v=$('prefs').returnValue;if(v==='backup'||v==='settings')return enterStudy(v);if(v!=='save')return;
+ display1600.save({mode:$('appearance').value,quiet:$('quiet').checked})
+ engine.practiceEffects({sound:$('sounds').checked,confetti:$('celebrate').checked})
+ d.minutes=parseInt($('duration').value);d.deviceMode=modeMap[$('focus').value];engine.profile.target=+$('goal').value;engine.persistProfile();st.save();render()}
 matchMedia('(max-width:700px)').onchange=()=>{if(st)render()}
 
 function openScore(){
@@ -123,3 +142,68 @@ $('scoreDialog').onclose=()=>{
  engine.profile.onboarded=true;engine.persistProfile();render()
 }
 $('historyDialog').onclose=()=>{if($('historyDialog').returnValue==='new'){$('historyDialog').returnValue='';openScore()}}
+
+function drawer(on){
+ document.body.classList.toggle('drawer',on)
+ $('menu').setAttribute('aria-expanded',on)
+ if(on)$('nav').querySelector('.active')?.focus()
+ else if($('menu').getClientRects().length){const dest=$('view').querySelector('h1')||$('menu');dest.tabIndex=-1;dest.focus({preventScroll:true})}
+}
+$('menu').onclick=()=>drawer(true)
+$('veil').onclick=()=>drawer(false)
+$('rail').addEventListener('click',e=>{if(e.target.closest('[data-page]'))drawer(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('drawer'))drawer(false)})
+function weekly(days=7){
+ const log=st.events(0),a=Array.from({length:days},(_,i)=>{let date=new Date();date.setDate(date.getDate()+i-days+1);let rows=log.filter(r=>r.date===st.day(i-days+1));return {date,n:rows.length,c:rows.filter(r=>r.ok).length}})
+ let max=Math.max(1,...a.map(r=>r.n)),total=a.reduce((n,r)=>n+r.n,0)
+ return `<section class="card historyBars"><div class="stat-head"><h2>Questions Answered</h2><select aria-label="Activity period" onchange="this.closest('section').outerHTML=weekly(+this.value)"><option value="7">7 days</option><option value="14" ${days===14?'selected':''}>14 days</option></select><strong>${total}</strong></div><div class="bars" data-days="${days}">${a.map(({date,n,c},i)=>`<button aria-label="${date.toDateString()} · ${c} of ${n} correct" onclick="this.closest('section').querySelector('output').textContent=this.getAttribute('aria-label')"><i><b style="height:${100*n/max}%"><u style="height:${n?100*c/n:0}%"></u></b></i>${days===7?date.toLocaleDateString('en',{weekday:'short'}):date.getDate()}</button>`).join('')}</div><output>${total?a.reduce((s,r)=>s+r.c,0)+' correct · '+total+' attempted':'Your practice will appear here.'}</output><div class="chart-key"><span><i></i>Incorrect</span><span><i></i>Correct</span></div></section>`
+}
+
+// Board dashboard views; all values derived from existing attempt and test history.
+function dashboardPlan(){
+ if(completed)return `<section class="card dashboard-plan"><div class="card-head"><h2>Today’s Results</h2><button class="textbtn" onclick="openPrefs()">Adjust ${icon('sliders')}</button></div><div class="session-result">${d.dailyDone.w} of ${d.dailyDone.n} correct</div><div class="plan-tiles">${row('Spaced Review','','review')}</div><button class="primary wide study-launch" onclick="enterStudy('daily')">Practice Again</button></section>`
+ const p=planData,r=d.pausedDaily||(d.run?.mode==='Daily plan'?d.run:null)
+ return `<section class="card dashboard-plan"><div class="card-head"><h2>Today’s Study Plan</h2><button class="textbtn" onclick="openPrefs()">Adjust ${icon('sliders')}</button></div><div class="plan-headline"><strong>${p.minutes}<small> min</small></strong><span class="status-chip">${r?'In progress':''}</span></div><div class="plan-mix" aria-label="${p.rw} Reading and Writing, ${p.slots.length-p.rw} Math questions"><i style="width:${p.rw/p.slots.length*100}%"></i><i></i></div><div class="plan-key"><span><i></i>Reading &amp; Writing · ${p.rw}</span><span><i></i>Math · ${p.slots.length-p.rw}</span></div><div class="plan-tiles">${row(focus.l.name,completed?'Recommended lesson':p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',r?'Question '+(r.k+1)+' of '+r.set.length:(p.slots.length-p.review)+' questions','daily',0,'practice')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due','review')}</div><button class="primary wide study-launch" onclick="enterStudy('daily')">${d.daily?'Resume Daily Plan':completed?'Practice again':'Start Daily Plan'}</button></section>`
+}
+function attemptDays(log,count){
+ const map=new Map()
+ for(const row of log){if(!row.date)continue;const a=map.get(row.date)||{n:0,c:0};a.n++;a.c+=Number(!!row.ok);map.set(row.date,a)}
+ return Array.from({length:count},(_,i)=>({date:st.day(i-count+1),...(map.get(st.day(i-count+1))||{n:0,c:0})}))
+}
+function heatmap(weeks=12){
+ const count=weeks*7,log=st.events(0),days=attemptDays(log,count),first=days[0].date,last=days.at(-1).date,total=days.reduce((n,x)=>n+x.n,0),active=days.filter(x=>x.n).length
+ const weekdayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+ const firstWeekday=new Date(first+'T12:00:00').getDay()
+ return `<section class="card heat-card"><div class="stat-head"><h2>Study Consistency</h2><select aria-label="Activity calendar period" onchange="this.closest('section').outerHTML=heatmap(+this.value)"><option value="12">12 weeks</option><option value="6" ${weeks===6?'selected':''}>6 weeks</option></select><div class="chart-headline"><strong>${active}</strong><span>active day${active===1?'':'s'}</span></div></div><div class="heat-labels"><span>${first.slice(5).replace('-','/')}</span><span>${last.slice(5).replace('-','/')}</span></div><div class="heat-wrap"><div class="heat-weekdays">${Array.from({length:7},(_,i)=>'<span>'+weekdayNames[(firstWeekday+i)%7]+'</span>').join('')}</div><div class="heat-grid" style="--weeks:${weeks}">${days.map(x=>`<button type="button" class="heat-cell level-${x.n===0?0:x.n<=2?1:x.n<=5?2:x.n<=10?3:4}" aria-label="${x.date}: ${x.n} question${x.n===1?'':'s'}, ${x.c} correct" title="${x.date}: ${x.n} question${x.n===1?'':'s'}" onclick="this.closest('section').querySelector('output').textContent=this.getAttribute('aria-label')"></button>`).join('')}</div></div><div class="heat-footer"><output>${total} question${total===1?'':'s'}</output><span class="heat-legend" aria-label="Less to more questions">Less ${[0,1,2,3,4].map(i=>'<i class="level-'+i+'"></i>').join('')} More</span></div></section>`
+}
+function dashboardMetrics(){
+ const log=st.events(0),today=log.filter(a=>a.date===st.day()).length,due=st.queue(0).length
+ const metrics=[['practice','Total Questions',state.done],['check','Practice Accuracy',state.done?Math.round(state.correct/state.done*100)+'%':'—'],['clock','Attempted Today',today],['bookmark','Due for Review',due]]
+ return '<div class="metric-strip">'+metrics.map(([sym,label,value])=>`<section class="glance"><span class="metric-icon">${icon(sym)}</span><div><small>${label}</small><strong>${value}</strong></div></section>`).join('')+'</div>'
+}
+function scoreTrend(){
+ const records=state.history.slice(-8),n=records.length,pts=records.map((q,i)=>({x:n===1?180:42+i*282/(n-1),y:120-(points(q)-400)/1200*104,q}))
+ if(n<2)return `<section class="card trend-card"><div class="card-head"><h2>Practice Test History</h2><button class="textbtn" onclick="openScore()">${icon('plus')} Record Score</button></div>${n?'<button class="test-record" onclick="openHistory()"><span>'+scoreDate(records[0])+'</span><strong>'+points(records[0])+'</strong>'+icon('chevron')+'</button>':'<p>No test recorded</p>'}</section>`
+ const curve=pts.map((p,i)=>{if(!i)return 'M'+p.x+' '+p.y;const a=pts[i-1],dx=(p.x-a.x)*.36;return ' C'+(a.x+dx)+' '+a.y+' '+(p.x-dx)+' '+p.y+' '+p.x+' '+p.y}).join('')
+ const delta=n>1?points(records.at(-1))-points(records[0]):null
+ return `<section class="card trend-card"><div class="card-head"><h2>Practice Test History</h2><button class="textbtn" onclick="openScore()">${icon('plus')} Record Score</button></div><div class="chart-headline"><strong>${n?points(records.at(-1)):'—'}</strong>${delta===null?'<span>'+ (n?'One recorded test':'No test recorded')+'</span>':'<span class="change '+(delta>0?'gain':delta<0?'loss':'')+'">'+(delta>0?'+':'')+delta+' pts</span>'}</div><div class="trend-plot">${!n?'<p class="muted">Record a practice test to view your score history.</p>':`<svg style="aspect-ratio:340/142;max-height:none!important" viewBox="0 0 340 142" role="img" aria-label="Recorded practice tests, scores from 400 to 1600">${[400,800,1200,1600].map(v=>`<g><text x="0" y="${124-(v-400)/1200*104}">${v}</text><path class="chart-gridline" d="M42 ${120-(v-400)/1200*104}H324"/></g>`).join('')}${n>1?'<path class="chart-area" d="'+curve+' L324 120 H42 Z"/><path class="chart-line" d="'+curve+'"/>':''}${pts.map(p=>`<circle class="chart-point" cx="${p.x}" cy="${p.y}" r="4"><title>${scoreDate(p.q)}: ${points(p.q)}</title></circle>`).join('')}</svg>`}</div><div class="trend-foot"><small>${n?scoreDate(records[0])+(n>1?' – '+scoreDate(records.at(-1)):' · More tests will reveal your trend.'):'Actual test results only'}</small>${n?'<button class="textbtn" onclick="openHistory()">History</button>':''}</div></section>`
+}
+Object.assign(icons,{search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3m0 13v3M2.5 12h3m13 0h3M5.3 5.3l2.1 2.1m9.2 9.2 2.1 2.1M18.7 5.3l-2.1 2.1m-9.2 9.2-2.1 2.1"/>'})
+$('quickSearch').querySelector('.search-icon').innerHTML=icon('search')
+$('settings').querySelector('.settings-symbol').innerHTML=icon('settings')
+function showSearch(){
+ if(!st)return
+ drawer(false);$('searchQuery').value='';searchDashboard();$('searchDialog').showModal();$('searchQuery').focus()
+}
+function searchDashboard(){
+ const q=$('searchQuery').value.toLowerCase().trim(),results=[]
+ for(const [key,title] of nav){if(!q||title.toLowerCase().includes(q))results.push({title,sub:'Page',action:()=>go(key)})}
+ for(const l of st.ls(0)){if(!q||[l.name,l.u,...(l.skills||[])].join(' ').toLowerCase().includes(q))results.push({title:l.name,sub:l.u,action:()=>enterStudy('lesson',l.id)})}
+ const list=$('searchResults');list.replaceChildren()
+ for(const result of results.slice(0,12)){const b=document.createElement('button');b.type='button';b.className='search-result';b.innerHTML='<span><strong>'+safe(result.title)+'</strong><small>'+safe(result.sub)+'</small></span>'+icon('chevron');b.onclick=()=>{$('searchDialog').close();result.action()};list.append(b)}
+ if(!list.childElementCount)list.textContent='No matching pages or lessons.'
+}
+$('quickSearch').onclick=showSearch
+$('searchQuery').oninput=searchDashboard
+$('searchQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('searchResults').querySelector('button')?.click()}}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.body.classList.contains('studying')){e.preventDefault();showSearch()}})

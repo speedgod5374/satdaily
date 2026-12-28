@@ -93,3 +93,80 @@ Map remaining objectives against course descriptions and the student's local Hon
 - Production now uses the approved Allo variable font and contextual palette, score dial/history, neutral daily-session surfaces, and the original blue orbital-zero wordmark. Allo fonts are bundled with their SIL OFL license.
 - Based on the latest public Prism revision. The existing public study engine, profile migration, user-configured study priorities, question bank, KaTeX, and localStorage keys remain in place. No private score report, test-specific weakness, or seeded personal baseline was copied.
 - Tests cover empty and recorded score states, public profile privacy, migration, adaptive recommendations, saved attempts, teaching and scratchpad. No cross-device sync.
+
+## 1600 dashboard release
+
+# 1600 — SAT-only navigation
+
+- Removed course switching, course creation/import, and all-course analytics from the interface.
+- The learning library contains SAT Math and Reading & Writing lessons only. Practice and analytics default to SAT.
+- Existing course records, lesson IDs, custom course definitions and progress remain in browser storage and exports for compatibility. Former non-SAT sessions are archived on load so they cannot block SAT practice. SAT sessions resume normally.
+- Existing appearance preferences and personalization remain unchanged.
+- To test: `node prism-test.cjs` (regression, privacy, and SAT-only migration checks).
+
+## Flat appearance
+
+- Replaced decorative gradients with solid surfaces and a solid blue primary action.
+- The SAT goal display uses blue for progress, a gold target marker, and green when achieved. The sidebar ring has distinct, unblended progress and remainder segments.
+- Subject colors, light/dark settings, and all learning data remain unchanged.
+
+## Phase 1 — SAT curriculum foundation (v2)
+- Added permanent skill IDs across the eight SAT content domains: 19 Math categories, 10 Reading & Writing categories with Command of Evidence split into textual/quantitative, for 30 internal skills. Reference: College Board Student Question Bank and SAT content domains. The IDs are local, not College Board IDs.
+- Mapped all 128 active fixed SAT questions by their actual prompts, plus four SAT generators. 28 of 30 skills have at least one item; two-variable data and evaluating statistical claims have no Math items. Coverage is not mastery or sufficient question depth.
+- Each skill has an instructional objective and prerequisite IDs (acyclic). New five-level instructional estimates are separate from the existing three-level difficulty field, which remains compatible with old custom sets and journals. Daily selection now considers the five-level estimate and a small cross-lesson skill signal; exact-level selection is available to the engine.
+- Academic metadata is resolved by stable question ID for legacy snapshots and recorded on new attempts. Existing session objects, answers, lesson IDs, score history, original explanations and archived courses are not rewritten. No personal scores are embedded. Unknown provenance remains unknown, mappings provisional and all 128 questions unreviewed; labels are estimates, not calibrated SAT difficulty.
+- Added curriculumEvidence() and curriculumReport() for future UI and content QA. The report checks ID/prompt duplication, structural completeness, mapping and coverage, not correctness or SAT authenticity. Next: review answers and distractors independently; add high-quality questions for uncovered and thin skills; calibrate difficulty from evidence; expose the curriculum when UI changes are agreed.
+- Existing visual UI unchanged. Regression and new taxonomy/coverage/legacy/selection tests: `node prism-test.cjs`.
+## Dashboard preview
+Responsive sidebar and drawer, daily-first grid and real 7/14-day attempt chart. Same engine and storage schema. Separate origin requires backup transfer. Custom CSS, no Pro assets.
+
+## Typography cleanup
+- Removed all Allo font files, font-face declarations and custom ROND settings from the BoardUI preview. Renamed the shared theme stylesheet to theme-base.css to preserve component styling.
+- Dashboard and study workspace use the existing Inter/system sans-serif stack; no additional font download or storage changes. KaTeX retains its math-specific families.
+- Confirmed dashboard headings/buttons and a rendered math lesson use the new font stack, with KaTeX_Math still applied to formulas. Existing regression suite passed.
+
+## Compact dashboard revision
+- Added inset sidebar, navigable breadcrumb, searchable SAT lessons and pages (keyboard shortcut included), denser two-column desktop cards and phone stacking.
+- Today's adaptive plan and section scores remain prominent. Added 6/12-week activity heatmap, 7/14-day attempt bars with correct counts, summary metrics, and recorded-test trend.
+- Chart values are sourced from the existing browser-local attempt history and actual recorded test scores. A single recorded score is a single point; no forecast or fabricated historical scores.
+- Preserved the existing engine, font stack, logo, data keys, settings, and progress. Custom CSS inspired by the reference, without proprietary template assets.
+- Regression checks and live desktop/390px mobile checks passed; search and both date-range filters verified. Native iPhone testing still recommended.
+
+### Progress insights (private preview)
+- Added a proportional Sankey from SAT section to domain to correct/incorrect outcomes, including an explicit unmapped group. Domain totals are expandable.
+- Added a nested curriculum funnel: total skills → practiced → at least three distinct recent prompts → 80% unaided recent accuracy (engine's Check retention label) → an unaided due review passed within the recent eight attempts and 21 days. This is evidence, not confirmed mastery or a score prediction.
+- Added an eight-domain × five instructional difficulty accuracy matrix. Cell selection shows actual correct/attempted counts, dashed outlines denote 1–2 attempts, and empty cells show no evidence rather than zero accuracy. Unclassified records are excluded and counted.
+- Read-only calculation from existing local attempt history, no new migration or storage. Existing practice, score and session data unchanged. Curriculum classifications and difficulty levels remain provisional instructional estimates. Sparse data naturally produces sparse charts.
+- Regression and new analytics tests passed, including empty data, unknown mappings, funnel nesting, independent spaced-review qualification and actual outcome totals. Inspected desktop and 390px mobile layouts and exercised heatmap interaction in both; adjusted Sankey label sizing and empty vertical space. No production GitHub changes.
+
+### Chart visual refinement
+- Replaced the three-column, boxed Sankey with a two-column domain-to-outcome flow: slim proportional nodes, closed ribbons, fixed-size external labels, subject-color key and explicit outcome counts/percentages. Kept the underlying classification and expandable totals.
+- Replaced centered vertical bars with a left-to-right tapered funnel with aligned percentage and count labels, using proportional ribbon height and no artificial fill for zero-count stages.
+- Checked the actual desktop Progress page and a separate 390px fixture with six domains and sparse funnel stages; corrected an intrinsic SVG/grid row stretch issue. Fixtures removed; no user records changed. Existing regression suite passed.
+
+### Dashboard chart and layout audit
+- Updated activity bars, blue heat scale, score curves, Sankey and horizontal funnel. Centered percentages, responsive stage cards and improved dark label contrast. Scores remain actual observations with a smoothed connecting line.
+- Checked five dashboard routes at 320, 390, 768, 1024 and 1440 CSS pixels. Fixed narrow percentage overflow, mobile plan wrapping, short sidebar scrolling and focus restoration. Updated score path assertions. Node regression suite passed. Browser checks used Chromium frames, not physical iOS or every lesson.
+
+### Dark mode consistency and accessibility
+- Shared dark-only theme loaded last in the dashboard and study engine; unified charcoal surfaces, readable text and controls, subject, outcome and chart colors. Updated browser theme metadata and bumped asset versions.
+- Audited rendered text contrast on five dashboard routes, settings, a sample lesson and question, plus desktop Progress. No below-threshold non-disabled HTML text was detected in those tested states; desktop Progress had no horizontal overflow. Test uses Chromium and excludes SVG text, not a full accessibility certification or physical-device test.
+- Existing learning data and persistence architecture unchanged. Full Node regression suite passed. Private preview only.
+
+### Practice completion routing
+- Fixed embedded practice completion and legacy topic/mock exit routes to return to the current dashboard instead of displaying the old engine's Practice menu. Daily results return to their originating dashboard page; standalone study.html retains its own navigation. Timed save-and-exit returns to its originating page without terminating the run.
+- Regression tests passed. Chromium live flow at 390px and 1280px: answer a question, see results, Done, return to dashboard Practice; confirmed one saved attempt and no completed run left active. Other exit modes tested through route helper assertions; no production changes.
+
+### Dashboard cleanup
+- Compact score layout, flat goal text, single-test history row until a trend exists, consistent headings and inline counts. Moved priority reasons into an expandable section. Completed plans show recorded results instead of the next plan's mix.
+- Checked five main routes in Chromium at 320, 390, 768, 1024 and 1440 pixels in both themes with a sample score. No measured horizontal overflow. Physical Safari and all session states were not tested.
+
+### Responsive spacing
+- Grouped study actions and score history in independent desktop columns. Mobile prioritizes the plan and score. Paired activity selectors with two-row headings to preserve a 2px label/value layout gap. Updated main pages, dialog sizes and study spacing.
+- Chromium checks at 320, 390, 760, 768, 961, 1024 and 1440px across five routes and both themes found no measured overflow. Reviewed dashboard at 390 and 1240px. Regression suite passed. Embedded study screens and physical Safari were not exhaustively verified.
+
+### Analytics visual pass
+- Desktop horizontal navigation, compact mobile drawer, neutral chart surfaces, fine-grain score backdrop and hatched subject and outcome measures. Preserved chart calculations, session storage and study engine.
+- Chromium width checks on five dashboard pages in both themes at 320, 390, 768, 961, 1200 and 1440px with sample data. Reviewed desktop and mobile screenshots. No physical Safari test.
+
+- Fixed stacked activity bar width regression: both outcome fills now span the track, with clipping and bottom alignment; browser geometry checks passed at 320/390/768/961/1440 px in light and dark modes for 7- and 14-day charts.

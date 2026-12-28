@@ -126,3 +126,154 @@ assert.match(vm.runInContext('scoreCard()',ui),/1210/)
 assert.match(vm.runInContext('scoreCard()',ui),/390 points to goal/)
 assert.match(vm.runInContext('sectionChart()',ui),/620 of 800/)
 console.log('Fresh profile privacy and locally recorded dashboard score passed')
+
+// Former multi-course users keep their history and SAT sessions; dormant non-SAT
+// sessions are archived so they cannot prevent starting SAT practice.
+const apLesson=l.library.find(x=>x.c===2),satLesson=l.library.find(x=>x.c===0)
+const apQ=l.items.find(q=>q.l===apLesson.id),satQ=l.items.find(q=>q.l===satLesson.id)
+const oldRun={id:91,c:2,k:0,mode:'Practice',set:[{q:apQ,paths:[[[.1,.2]]],answer:apQ.a[0]}]}
+const satRun={id:92,c:0,k:0,mode:'Daily plan',set:[{q:satQ,answer:satQ.a[0]}]}
+const previous={course:2,log:[{l:apLesson.id,id:apQ.id,ok:true,date:'2025-01-01',due:'2025-01-02'}],done:{[apLesson.id]:true,[satLesson.id]:true},tests:[],run:oldRun,pausedDaily:satRun}
+const previousCustom=[{name:'Saved course',units:[{title:'Saved unit',points:['Notes'],questions:[['Saved question',['A','B'],'Reason']]}]}]
+const restored={'folio.v1':JSON.stringify(previous),satnb_courses:JSON.stringify(previousCustom)}
+for(let i=0;i<2;i++){
+ const box={...ctx,window:{addEventListener(){}},localStorage:{getItem:k=>restored[k],setItem:(k,v)=>restored[k]=v}}
+ vm.runInNewContext(src,box)
+ const engine=box.window.study
+ assert.equal(engine.course,0)
+ assert.deepEqual(Array.from(engine.courses),['Digital SAT'])
+ assert.equal(engine.pending,'')
+ assert.equal(JSON.stringify(engine.data.archivedCourseSessions),JSON.stringify([{slot:'run',session:oldRun}]))
+ assert.equal(JSON.stringify(engine.data.pausedDaily),JSON.stringify(satRun))
+ assert.equal(engine.data.log.length,1)
+ assert.equal(engine.events(0).length,0)
+ assert.equal(engine.ls().every(x=>x.c===0),true)
+ assert.equal(engine.data.done[apLesson.id],true)
+ assert.equal(JSON.stringify(JSON.parse(restored.satnb_courses)),JSON.stringify(previousCustom))
+ engine.select(2);assert.equal(engine.course,0)
+}
+assert.doesNotMatch(shell,/All courses/)
+assert.doesNotMatch(html,/aria-label="Course"|Add a course|\+ Add course|function customForm/)
+console.log('SAT-only navigation, session archiving, preserved records and reload passed')
+
+// Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
+const cr=l.curriculumReport()
+assert.equal(Object.keys(l.curriculum).length,30)
+assert.equal(cr.fixed,128)
+assert.equal(cr.covered,28)
+assert.equal(cr.issues.length,0)
+assert.equal(cr.unreviewed,128)
+assert.equal(cr.verified,0)
+assert.equal(cr.coverage.P3.fixed,0)
+assert.equal(cr.coverage.P6.fixed,0)
+const visit=(id,path=[])=>{
+ assert(l.curriculum[id]&&!path.includes(id))
+ assert(l.curriculum[id].objective)
+ for(const parent of l.curriculum[id].prerequisites)visit(parent,[...path,id])
+}
+Object.keys(l.curriculum).forEach(id=>visit(id))
+for(const q of l.items.filter(q=>l.library[q.l].c===0)){
+ const m=l.academicFor(q)
+ assert(l.curriculum[m.code])
+ assert(m.difficulty>=1&&m.difficulty<=5)
+ assert.equal(m.status,'unreviewed')
+}
+for(const g of l.make.filter(g=>l.library[g.l].c===0))for(let d=1;d<=3;d++){
+ const q=g.produce(d);assert(l.curriculum[l.academicFor(q).code])
+}
+for(let level=1;level<=5;level++){
+ const set=l.pick(l.ls(),12,0,false,-1,level)
+ assert(set.length>0)
+ assert(set.every(q=>l.instructionalDifficulty(q)===level))
+}
+const percent=l.items.find(q=>q.id==='sat52')
+assert.equal(l.academicFor(percent).code,'P1')
+assert.equal(l.academicFor(l.items.find(q=>q.id==='sat75')).code,'P1')
+assert.equal(l.academicFor(l.items.find(q=>q.id==='sat6')).code,'M2')
+const legacy={...percent,academic:{version:1,code:'P0',difficulty:3,status:'unreviewed'}}
+const snapshot=JSON.stringify(legacy)
+assert.equal(l.academicFor(legacy).code,'P1')
+assert.equal(JSON.stringify(legacy),snapshot)
+const logged=l.record(legacy,legacy.a[0],45,'Custom practice')
+assert.equal(logged.academic.code,'P1')
+assert.equal(logged.academic.difficulty,4)
+assert.equal(logged.d,3)
+assert(l.curriculumEvidence().find(x=>x.id==='P1').attempts>=1)
+assert.equal(l.curriculumEvidence().find(x=>x.id==='P3').label,'Insufficient evidence')
+console.log('Curriculum IDs, prerequisites, five-level practice, metadata compatibility and coverage passed')
+
+// The shared typography theme must apply without the removed font or its custom axis.
+{
+ const check=require('node:assert/strict');
+ for(const name of fs.readdirSync('.')){
+   check.ok(!/^allo/i.test(name), 'Removed font asset: '+name);
+   if(/\.(html|css|js)$/.test(name)) check.ok(!/\bAllo\b|font-variation-settings:\s*"ROND"/i.test(fs.readFileSync(name,'utf8')), 'Removed font reference: '+name);
+ }
+ for(const name of ['index.html','study.html']) check.ok(fs.readFileSync(name,'utf8').includes('href="theme-base.css"'));
+ check.ok(html.includes('font-family:KaTeX_Math'));
+ console.log('Shared typography and retained KaTeX declarations passed');
+}
+
+// Dashboard charts must use only recorded attempts and tests, including empty histories.
+{
+ const source=fs.readFileSync('app.js','utf8');
+ const get=(name,next)=>source.slice(source.indexOf('function '+name+'('),source.indexOf('function '+next+'('));
+ let logs=[],scoreState={history:[]};
+ const chartCtx={st:{day:offset=>new Date(Date.UTC(2026,11,28+offset)).toISOString().slice(0,10),events:()=>logs},state:scoreState,points:q=>q.m+q.r,scoreDate:q=>q.d,icon:()=>''};
+ vm.createContext(chartCtx);
+ vm.runInContext(get('attemptDays','heatmap')+get('heatmap','dashboardMetrics')+source.slice(source.indexOf('function scoreTrend('),source.indexOf('Object.assign(icons,{search:')),chartCtx);
+ const assert=require('node:assert/strict');
+ assert.equal(chartCtx.attemptDays([],84).length,84);
+ assert.equal(chartCtx.attemptDays([],84).reduce((a,x)=>a+x.n,0),0);
+ assert.equal((chartCtx.heatmap(6).match(/class="heat-cell/g)||[]).length,42);
+ logs.push({date:'2026-12-28',ok:true},{date:'2026-12-28',ok:false},{date:'2026-12-27',ok:true});
+ const days=chartCtx.attemptDays(logs,7);
+ assert.equal(days.at(-1).n,2);assert.equal(days.at(-1).c,1);
+ assert(chartCtx.heatmap().includes('3 questions') && chartCtx.heatmap().includes('active days'));
+ assert(chartCtx.heatmap().includes('1 question, 1 correct'));
+ assert(chartCtx.scoreTrend().includes('No test recorded'));
+ scoreState.history.push({d:'2026-11-01',m:700,r:650});
+ assert(!chartCtx.scoreTrend().includes('<path class="chart-line"'));
+ scoreState.history.push({d:'2026-12-01',m:750,r:700});
+ assert(chartCtx.scoreTrend().includes('<path class="chart-line"'));
+ assert(chartCtx.scoreTrend().includes('+100 pts'));
+ console.log('Dashboard charts: empty, single-score and recorded activity histories passed');
+}
+
+// Analytics: use only attempts, including unmapped and sparse records; nested stages.
+{
+ const src=fs.readFileSync('insights.js','utf8'),ctx={st};vm.createContext(ctx);vm.runInContext(src,ctx);
+ const actual=ctx.insightData(st);
+ assert.equal(actual.rows.length,st.events(0).length);
+ assert.equal(actual.domains.length,8);
+ const f=ctx.insightFunnelData(st,actual.rows);
+ assert(f.every((n,i)=>!i||n<=f[i-1]));
+ assert.equal((ctx.insightDifficulty().match(/class="difficulty-cell /g)||[]).length,40);
+ assert(ctx.insightSankey().includes('Question Outcomes'));
+ const curr=Object.values(st.curriculum)[0],day='2026-12-28';
+ const engine={curriculum:{[curr.id]:curr},events:()=>[],academicFor:r=>r.academic,instructionalDifficulty:r=>r.d,day:()=>day,curriculumEvidence:()=>[{id:curr.id,attempts:0,distinct:0,label:'Insufficient evidence'}],difficultyLevels:st.difficultyLevels};
+ ctx.st=engine;assert(ctx.insightSankey().includes('Complete a practice question'));
+ assert.deepEqual(Array.from(ctx.insightFunnelData(engine,[])),[1,0,0,0,0]);
+ engine.events=()=>[{id:'a',academic:{code:curr.id},d:3,ok:true,review:true,hintsUsed:0,date:day},{id:'b',academic:{code:curr.id},d:3,ok:true,hintsUsed:0,date:day},{id:'c',academic:{code:curr.id},d:3,ok:true,hintsUsed:0,date:day},{id:'d',academic:{code:curr.id},d:3,ok:true,hintsUsed:0,date:day},{id:'e',academic:{code:curr.id},d:3,ok:false,hintsUsed:0,date:day}, {id:'legacy',d:2,ok:false}];
+ engine.curriculumEvidence=()=>[{id:curr.id,attempts:5,distinct:5,label:'Check retention'}];
+ const a=ctx.insightData(engine);assert.equal(a.rows.filter(x=>x.domain==='Unmapped').length,1);
+ assert.deepEqual(Array.from(ctx.insightFunnelData(engine,a.rows)),[1,1,1,1,1]);
+ assert(ctx.insightSankey().includes('4 correct, 2 incorrect'));assert(ctx.insightDifficulty().includes('4 of 5 correct'));
+ engine.events()[0].hintsUsed=1; // test an assisted review explicitly
+ a.rows[0].r.hintsUsed=1;
+ assert.equal(ctx.insightFunnelData(engine,a.rows).at(-1),0);
+ console.log('Sankey totals, difficulty cells, empty data, nested evidence and spaced-review criteria passed');
+}
+
+// Completion navigation must leave the embedded legacy shell without breaking standalone use.
+{
+ const helper=html.slice(html.indexOf('function returnFromStudy('),html.indexOf('function show(t,section=-1)'));
+ const calls=[],win={},frame={window:win,parent:{leaveStudyFor:page=>calls.push(page),closeStudy:()=>calls.push('origin')},show:tab=>calls.push('legacy:'+tab)};
+ vm.runInNewContext(helper+"\nreturnFromStudy('Practice');returnFromStudy('Home');returnFromStudy('Progress');returnFromStudy('Review')",frame);
+ assert.deepEqual(calls,['practice','origin','progress','practice']);
+ vm.runInNewContext(helper+"\nreturnFromStudy('Practice')",{window:win,parent:win,show:tab=>calls.push('legacy:'+tab)});
+ assert.equal(calls.at(-1),'legacy:Practice');
+ assert(html.includes("btn('Done',()=>returnFromStudy(rows[0]?.mode===dailyMode?'Home':'Practice'),'primary')"));
+ assert(html.includes("btn('Done',()=>returnFromStudy(tab),'go')"));
+ console.log('Integrated and standalone practice completion routes passed');
+}

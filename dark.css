@@ -1,0 +1,57 @@
+/* Shared dark palette for the dashboard and study engine. Light mode is unaffected. */
+html:root[data-theme=dark],html:root[data-theme=dark] :is(body,#view,#m,.prismRun,#reasonSheet){
+  color-scheme:dark;
+  --canvas:#191a1c!important;--paper:#191a1c!important;--bg:#191a1c!important;
+  --panel:#25272b!important;--card:#25272b!important;--surface:#202226!important;--rail-bg:#202226!important;
+  --ink:#f3f4f6!important;--muted:#b9bec8!important;--line:#41454d!important;--ctl:#626874!important;
+  --soft:#30343a!important;--lav:#30343a!important;--subtle-fill:#353941!important;--track:#3d424a!important;
+  --accent-ui:#285bd4!important;--main:#285bd4!important;--blue:#91bcff!important;--accent:#91bcff!important;--indigo:#91bcff!important;
+  --wash:#20344e!important;--violet:#352a4b!important;--math-text:#9ac6ff!important;--math-tint:#233851!important;--rw-text:#d0b4ff!important;--rw-tint:#382b50!important;
+  --good:#c0ee79!important;--goodbg:#303e22!important;--bad:#ff9bb1!important;--badbg:#462733!important;
+  --attention:#ffd184!important;--attention-tint:#493720!important;--target:#ffd184!important;--marker:#91bcff!important;--goal-progress:#6fa9ff!important;
+  --math-chart:#6da9ff!important;--rw-chart:#bc92ff!important;--lime:#a7df45!important;--positive:#c0ee79!important;--trend:#a7df45!important;
+  --heat1:#304563!important;--heat2:#38669d!important;--heat3:#568fdf!important;--heat4:#a0c7ff!important;
+  --math:#6da9ff!important;--rw:#bc92ff!important;--coral:#91bcff!important;--punch:#ff9bb1!important;
+  --green:#c0ee79!important;--green-bg:#303e22!important;--success-ink:#c0ee79!important;--success-fill:#303e22!important;--success-solid:#468212!important;
+  --error-ink:#ff9bb1!important;--error-fill:#462733!important;--error-solid:#b52b53!important;--goal-tint:#493720!important;--milestone:#ffd184!important;
+  --flow-correct:#a7df45;--flow-incorrect:#ff789c;--flow-other:#a7b1c1;
+}
+html:root[data-theme=dark]{background:var(--canvas);color:var(--ink)}
+html[data-theme=dark] body :is(.shell,.shell main,.shell .topbar,#view,.heading){background:var(--canvas)!important;color:var(--ink)!important}
+html[data-theme=dark] body #rail{background:var(--rail-bg)!important}
+html[data-theme=dark] body :is(.topbar,.heading) :is(h1,button){color:var(--ink)!important}
+html[data-theme=dark] body :is(#menu,#prefBtn,.iconbtn){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme=dark] body #rail #nav button.active,
+html[data-theme=dark] body :is(#view,dialog,.prismRun) :is(.primary,button.go),
+html[data-theme=dark] body .prismRun .dock .primary{background:var(--main)!important;color:white!important;border-color:transparent!important}
+html[data-theme=dark] body #rail #nav button:not(.active):hover{background:var(--soft)!important}
+html[data-theme=dark] body :is(.textbtn,.breadcrumb a,a:not(.brand),.reader a){color:var(--accent)!important}
+html[data-theme=dark] body :is(.accuracy-legend span,.event-time,.chart-key span,.flow-key span,.flow-head span,.difficulty-domain,.difficulty-level,.difficulty-legend span,.insight-caption,.insight-detail p,.heat-weekdays span,.heat-labels span,.trend-foot small){color:var(--muted)!important}
+html[data-theme=dark] body .milestone-list .event-time strong{color:var(--rw-text)!important}
+html[data-theme=dark] body .milestone-list .milestone-target .event-time strong{color:var(--attention)!important}
+html[data-theme=dark] body .milestone-list .milestone-reached .event-time strong{color:var(--good)!important}
+html[data-theme=dark] body :is(.gap-note:not(.reached),.milestone-target .pill){background:var(--attention-tint)!important;color:var(--attention)!important}
+html[data-theme=dark] body :is(.gap-note.reached,.milestone-reached .pill,.change.gain){background:var(--goodbg)!important;color:var(--good)!important}
+html[data-theme=dark] body .change.loss{background:var(--badbg)!important;color:var(--bad)!important}
+html[data-theme=dark] body :is(.shape.math,.math .shape){color:var(--math-text)!important;background:var(--math-tint)!important}
+html[data-theme=dark] body :is(.shape.rw,.rw .shape){color:var(--rw-text)!important;background:var(--rw-tint)!important}
+html[data-theme=dark] body :is(.pill,.eyebrow,.status-chip,.badge){color:var(--muted);background-color:var(--soft)}
+html[data-theme=dark] body :is(dialog,.sheet,.taskSheet,#reasonSheet){background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme=dark] body :is(input:not([role=switch]),textarea,select,.option,.plain,.subtle){background:var(--surface)!important;border-color:var(--ctl)!important;color:var(--ink)!important}
+html[data-theme=dark] body :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+html[data-theme=dark] body #view .primary:disabled,html[data-theme=dark] body .prismRun .dock #check:disabled{background:var(--soft)!important;color:var(--muted)!important}
+html[data-theme=dark] body .prismRun :is(.answerCopy,.option b,.runHead button,.prompt,#clock,.reasonBody,.dockActions button){color:var(--ink)!important}
+html[data-theme=dark] body #view #answers .option.active{background:var(--wash)!important;border-color:var(--math-text)!important}
+html[data-theme=dark] body #view #answers .option.right,html[data-theme=dark] body .isCorrect{background:var(--goodbg)!important;border-color:var(--good)!important}
+html[data-theme=dark] body #view #answers .option.wrong,html[data-theme=dark] body .isIncorrect{background:var(--badbg)!important;border-color:var(--bad)!important}
+html[data-theme=dark] body #view .prismRun .badAnswer .feedbackHeading strong,html[data-theme=dark] body .prismRun .badAnswer .feedbackHeading{color:var(--bad)!important}
+html[data-theme=dark] body .prismRun .goodAnswer .feedbackHeading{color:var(--good)!important}
+html[data-theme=dark] body #view .flow-ribbon{opacity:.58}
+html[data-theme=dark] body #view .flow-ribbon:hover{opacity:.9}
+html[data-theme=dark] body .trend-plot text{fill:var(--muted)!important}
+html[data-theme=dark] body .chart-gridline{stroke:var(--line)!important}
+html[data-theme=dark] body #view .difficulty-cell.high,html[data-theme=dark] body .difficulty-legend .high{background:var(--goodbg)!important;color:var(--good)!important}
+html[data-theme=dark] body #view .difficulty-cell.mid,html[data-theme=dark] body .difficulty-legend .mid{background:var(--attention-tint)!important;color:var(--attention)!important}
+html[data-theme=dark] body #view .difficulty-cell.low,html[data-theme=dark] body .difficulty-legend .low{background:var(--badbg)!important;color:var(--bad)!important}
+html[data-theme=dark] body .funnel-pcts b{background:var(--surface);color:var(--ink);border-color:var(--ctl)}
+html[data-theme=dark] body :is(button,a,summary,input,select):focus-visible{outline:2px solid var(--math-text)!important;outline-offset:2px}
