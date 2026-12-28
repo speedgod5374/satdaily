@@ -88,3 +88,26 @@ html body #view .activity-pair .historyBars .bars button>i b,
 html body #view .activity-pair .historyBars .bars button>i u{
  position:absolute;inset-inline:0;bottom:0;width:100%;max-width:none;min-width:0;margin:0;padding:0;border:0;box-sizing:border-box
 }
+
+/* Chart information: one small utility button, with accessible on-demand content. */
+.insight-tools{display:flex;align-items:center;gap:7px;flex:none}
+html body #view button.insight-info{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.insight-info span{width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;line-height:1}
+html body #view button.insight-info:hover{background:var(--subtle-fill);color:var(--ink)}
+.insight-info:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#insightDialog{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
+#insightDialog .dialog-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+#insightDialog .dialog-top h2{margin:0;font-size:19px;font-weight:600}
+#insightDialog .dialog-top form{margin:0}
+#insightDialog .insight-close{width:38px;height:38px;font-size:22px;line-height:1}
+#insightBody{font-size:14px;line-height:1.55}
+#insightBody p{margin:0 0 12px;color:var(--ink)}
+#insightBody dl{margin:0}
+#insightBody dl>div{border-top:1px solid var(--line);padding:10px 0}
+#insightBody dt{font-weight:600;margin-bottom:3px}
+#insightBody dd{margin:0;color:var(--muted)}
+#insightBody .insight-note{margin:8px 0 0;color:var(--muted)}
+#insightBody .flow-table{display:block;margin:0}
+#insightBody .flow-table>div{font-size:14px;background:transparent;border-radius:0;padding:10px 0;border-top:1px solid var(--line)}
+#insightBody .flow-table>div:first-child{border-top:0}
+@media(max-width:600px){#insightDialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:85dvh;border-radius:20px 20px 0 0;padding:18px 20px max(20px,env(safe-area-inset-bottom));border-bottom:0}}

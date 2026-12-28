@@ -141,3 +141,14 @@ html:has(#reasonSheet[open]),body:has(#reasonSheet[open]){overflow:hidden;oversc
 #m #view .reader :is(h2,h3){margin-block:1.2em .4em}
 #m #view .reader :is(h2,h3)+p{margin-top:0}
 @media(max-width:600px){#m #view .stats{gap:6px}#m #view .stats>div{padding:9px 6px}#m #view .prismRun .runHead{gap:8px}}
+
+/* Keep native disclosure semantics for learning content, but remove browser triangles. */
+html body details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:9px 0;color:var(--ink);font-weight:550;cursor:pointer}
+html body details>summary::-webkit-details-marker{display:none}
+html body details>summary::marker{content:""}
+html body details>summary::after{content:"+";display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;font-size:19px;font-weight:400;line-height:1;color:var(--muted);background:transparent}
+html body details[open]>summary::after{content:"−"}
+html body details>summary:hover::after{color:var(--ink);background:var(--surface)}
+html body details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:5px}
+html body #view details>summary.resultRow>.i{display:none}
+html body details>summary.resultRow{align-items:flex-start}

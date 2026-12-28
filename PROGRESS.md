@@ -172,3 +172,6 @@ Responsive sidebar and drawer, daily-first grid and real 7/14-day attempt chart.
 - Fixed stacked activity bar width regression: both outcome fills now span the track, with clipping and bottom alignment; browser geometry checks passed at 320/390/768/961/1440 px in light and dark modes for 7- and 14-day charts.
 
 - Removed the redundant Skill Priorities disclosure footer; recommendation logic, lesson links and analytics definitions remain unchanged.
+
+- Removed the chart disclosure footers; domain totals and mastery definitions are available in accessible header-triggered dialogs (bottom sheets on phones). Study explanations, worked examples, results and learner settings retain their existing reveal behavior with a compact plus/minus control instead of the default disclosure triangle. No recommendations, scoring or storage changed.
+- Browser-checked both chart dialogs and reveal controls; dialog layout passed at 320, 390, 768 and 1440 px in both themes.

@@ -280,3 +280,8 @@ console.log('Curriculum IDs, prerequisites, five-level practice, metadata compat
 
 assert(!fs.readFileSync('app.js','utf8').includes('Why these skills?'))
 console.log('Skill priorities disclosure removed')
+
+assert(!fs.readFileSync('insights.js','utf8').includes('<details'))
+assert(fs.readFileSync('index.html','utf8').includes('id="insightDialog"'))
+assert(fs.readFileSync('study-polish.css','utf8').includes('summary::-webkit-details-marker'))
+console.log('Chart disclosure removal and learning reveal styles passed')
