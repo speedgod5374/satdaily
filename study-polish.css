@@ -1,6 +1,6 @@
 /* Layout layer for the existing Atlas learning renderer. All learning handlers are retained. */
-@font-face{font-family:PrismDisplay;src:url(Manrope-Display.woff) format("woff");font-weight:400;font-display:swap}
-html[data-theme="light"] body{background:var(--paper);color:var(--ink);font-family:SourceSansPro,system-ui,sans-serif;font-size:16px;font-weight:400;font-variant-numeric:normal;-webkit-font-smoothing:antialiased}
+
+html[data-theme="light"] body{background:var(--paper);color:var(--ink);font-family:Allo,system-ui,sans-serif;font-size:16px;font-weight:400;font-variant-numeric:normal;-webkit-font-smoothing:antialiased}
 html[data-theme="light"] body:has(nav.prism-nav:not([hidden])){display:block}
 body #m,body #m:not(.focus),body #m.focus{min-width:0;width:100%;max-width:1060px;margin:auto;padding:26px var(--prism-gutter) 40px}
 body:has(nav[hidden]) #m:not(:has(.prismRun)){max-width:790px;padding:24px var(--prism-gutter) max(24px,env(safe-area-inset-bottom))}
@@ -61,7 +61,7 @@ button:not(.option):not(.plain):not(.go):not(.primary){border-radius:12px}
 #view .unitHeading .motif{background:#9188ce;padding:6px;border-radius:12px;max-width:70px;height:55px}
 #view .unitLessons{padding:0 17px}
 #view .stats{gap:10px}
-#view .stats b,.big,.scoreBig{font-family:PrismDisplay,SourceSansPro,sans-serif;font-weight:400;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+#view .stats b,.big,.scoreBig{font-family:Allo,sans-serif;font-weight:400;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
 #view .stats>div{min-width:0;padding:10px 12px;background:#f4f4f8;border-radius:12px}
 #view .stats small{font-size:14px}
 #view .meter i,.scoreLine div{background:#7770c9}

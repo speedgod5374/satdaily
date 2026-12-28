@@ -88,3 +88,8 @@ Map remaining objectives against course descriptions and the student's local Hon
 - Existing Atlas scores, lesson completion, attempts, saved sets, review scheduling, scratchpad and custom courses remain on the same origin. A separate preview requires explicit export/restore; this does not silently merge histories.
 - Run `node prism-test.cjs` from the repository root. Regression tests cover synthetic learner preferences, migration idempotence, saved set isolation, adaptation, explanation checks and scratchpad.
 - Physical Safari and full timed SAT completion remain outstanding. No cross-device sync.
+
+## 1600 rebrand and Allo release
+- Production now uses the approved Allo variable font and contextual palette, score dial/history, neutral daily-session surfaces, and the original blue orbital-zero wordmark. Allo fonts are bundled with their SIL OFL license.
+- Based on the latest public Prism revision. The existing public study engine, profile migration, user-configured study priorities, question bank, KaTeX, and localStorage keys remain in place. No private score report, test-specific weakness, or seeded personal baseline was copied.
+- Tests cover empty and recorded score states, public profile privacy, migration, adaptive recommendations, saved attempts, teaching and scratchpad. No cross-device sync.

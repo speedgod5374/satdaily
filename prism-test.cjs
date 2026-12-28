@@ -116,13 +116,13 @@ assert.equal(cleanProfile.target,1600)
 assert.deepEqual(cleanProfile.studyFocus,[])
 
 const shell=fs.readFileSync('app.js','utf8')
-const source=shell.slice(0,shell.indexOf("function renderNav"))+shell.slice(shell.indexOf('function scoreCard'),shell.indexOf('function accuracyChart'))+shell.slice(shell.indexOf('function sectionChart'),shell.indexOf('function activityCard'))
-const ui={document:{getElementById(){}},state:{goal:1600,score:null},safe:s=>String(s).replace(/</g,'&lt;')}
+const source=shell.slice(0,shell.indexOf("function renderNav"))+shell.slice(shell.indexOf('const points='),shell.indexOf('function accuracyChart'))+shell.slice(shell.indexOf('function sectionChart'),shell.indexOf('function activityCard'))
+const ui={document:{getElementById(){}},state:{goal:1600,score:null,history:[]},safe:s=>String(s).replace(/</g,'&lt;')}
 vm.createContext(ui);vm.runInContext(source,ui)
-assert.match(vm.runInContext('scoreCard()',ui),/Record score/)
+assert.match(vm.runInContext('scoreCard()',ui),/Record score|Record a score/)
 assert.match(vm.runInContext('sectionChart()',ui),/No practice-test score recorded/)
-ui.state.score={m:620,r:590,d:'2025-01-08',type:'Practice test'}
+ui.state.score={m:620,r:590,d:'2025-01-08',type:'Practice test'};ui.state.history=[ui.state.score]
 assert.match(vm.runInContext('scoreCard()',ui),/1210/)
-assert.match(vm.runInContext('scoreCard()',ui),/390 points to go/)
+assert.match(vm.runInContext('scoreCard()',ui),/390 points to goal/)
 assert.match(vm.runInContext('sectionChart()',ui),/620 of 800/)
 console.log('Fresh profile privacy and locally recorded dashboard score passed')
