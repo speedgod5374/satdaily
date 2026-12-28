@@ -170,3 +170,5 @@ Responsive sidebar and drawer, daily-first grid and real 7/14-day attempt chart.
 - Chromium width checks on five dashboard pages in both themes at 320, 390, 768, 961, 1200 and 1440px with sample data. Reviewed desktop and mobile screenshots. No physical Safari test.
 
 - Fixed stacked activity bar width regression: both outcome fills now span the track, with clipping and bottom alignment; browser geometry checks passed at 320/390/768/961/1440 px in light and dark modes for 7- and 14-day charts.
+
+- Removed the redundant Skill Priorities disclosure footer; recommendation logic, lesson links and analytics definitions remain unchanged.

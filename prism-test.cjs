@@ -277,3 +277,6 @@ console.log('Curriculum IDs, prerequisites, five-level practice, metadata compat
  assert(html.includes("btn('Done',()=>returnFromStudy(tab),'go')"));
  console.log('Integrated and standalone practice completion routes passed');
 }
+
+assert(!fs.readFileSync('app.js','utf8').includes('Why these skills?'))
+console.log('Skill priorities disclosure removed')
