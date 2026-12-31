@@ -162,10 +162,10 @@ console.log('SAT-only navigation, session archiving, preserved records and reloa
 // Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
 const cr=l.curriculumReport()
 assert.equal(Object.keys(l.curriculum).length,30)
-assert.equal(cr.fixed,820)
+assert.equal(cr.fixed,840)
 assert.equal(cr.covered,30)
 assert.equal(cr.issues.length,0)
-assert.equal(cr.unreviewed,820)
+assert.equal(cr.unreviewed,840)
 assert.equal(cr.verified,0)
 assert(cr.coverage.P3.fixed>0)
 assert(cr.coverage.P6.fixed>0)
@@ -301,7 +301,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
   for(let i=1;i<bits.length;i+=2){lib.module.exports.renderToString(bits[i],{throwOnError:true});formulas++}
  }
  const fresh=st.items.filter(q=>q.id.startsWith('fresh-'))
- assert.equal(fresh.length,692)
+ assert.equal(fresh.length,712)
  for(const q of fresh){
   assert(q.skill&&q.a.length===4&&q.hints.length&&q.academic.source==='original')
   ;[q.p,q.e,...q.a,...q.hints].forEach(inspect)
@@ -320,8 +320,23 @@ console.log('Chart disclosure removal and learning reveal styles passed')
   vm.runInNewContext(src.replace('return {items,make,record','return {dailySet,expose,items,make,record'),box)
   return box.window.study
  }
+ for(let i=0;i<3;i++){
+  const b={...ctx,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem:()=>{}}}
+  vm.runInNewContext(src.replace('save();showQ()\n}', 'window.round=D.run.set;return;\n}'),b)
+  const st=b.window.study, pool=st.challenges()[i].candidates
+  st.startChallenge(i)
+  assert.equal(new Set(b.window.round.map(x=>x.q.id)).size,5)
+  assert(b.window.round.every(x=>pool.includes(x.q)))
+ }
  let s=load()
  assert.equal(s.problemSets().length,12)
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[10,10,20])
+ for(const q of s.challenges()[2].candidates){
+  assert.equal(q.academic.difficulty,5)
+  assert(q.e.length>80&&q.hints[0])
+ }
+ s.expose(s.challenges()[0].candidates[0]);s=load()
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[9,10,19])
  for(const t of s.problemSets())assert(t.n>=5)
  const skipped=s.problemSets()[0].candidates[0]
  s.expose(skipped);s=load()

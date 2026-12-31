@@ -1,5 +1,9 @@
 # SAT Daily
 
+## Challenge rounds · December 2026
+
+20 original level-five questions bring the fixed bank to 840. Math, Reading & Writing and Mixed draw up to five unseen questions per round from the same inventory as daily practice. Short rounds and All seen are intentional. Difficulty is editorial, pending learner data.
+
 ## Daily practice expansion · December 2026
 
 The deployed dashboard is index.html and app.js. It loads study.html and practice-bank.js from the same directory. Serve the repository over HTTP. Run node prism-test.cjs from the repository root.
