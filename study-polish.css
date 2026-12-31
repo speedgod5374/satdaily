@@ -152,3 +152,27 @@ html body details>summary:hover::after{color:var(--ink);background:var(--surface
 html body details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:5px}
 html body #view details>summary.resultRow>.i{display:none}
 html body details>summary.resultRow{align-items:flex-start}
+
+/* Shared study workspace. Leave content figures and math labs untouched. */
+html body #m #view .reader .chapterTitle,html body #m #view header.subTitle{
+ display:block;min-height:0;background:transparent!important;border:0;box-shadow:none;padding:0;margin:0;border-radius:0
+}
+html body #m #view .chapterTitle>div{width:100%;max-width:none}
+html body #m #view .reader .chapterTitle h1,html body #m #view header.subTitle h1,html body #m .studyHeading h1{
+ font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.035em;margin:4px 0 0;color:var(--ink);text-wrap:balance
+}
+html body #m #view .reading .chapter{margin:4px 0 0;padding-top:12px}
+html body #m #view .reading .chapter h2{margin:0 0 8px}
+html body #m #view .reading .chapter>:last-child{margin-bottom:0}
+html body #m #view .reading .chapter p{overflow-wrap:anywhere}
+html body #m .studyHeading{display:flex;min-height:0;padding:0;margin:0 0 16px;background:none;border:0}
+html body #m .studyTests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:14px 0 22px}
+html body #m .studyTests .card,html body #m:has(.studyHeading)>.group{
+ margin:0;min-width:0;padding:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:none
+}
+html body #m .studyTests h2{margin:0;font-size:19px}
+html body #m .studyTests p{margin:6px 0 14px}
+html body #m:has(.studyHeading)>.group{margin-block:12px;padding:2px 14px}
+html body #m:has(.studyHeading)>.group>button{min-height:52px;margin:0;padding:10px 0;gap:12px;background:transparent;color:var(--ink);border-radius:0;box-shadow:none}
+html body #m:has(.studyHeading)>.group .lab{min-width:0;overflow-wrap:anywhere}
+html body #m:has(.studyHeading)>.group>button:hover{color:var(--accent)}
