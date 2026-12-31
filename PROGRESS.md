@@ -1,5 +1,13 @@
 # SAT Daily
 
+## Phase 1 · December 2026
+
+Practice → Mistake Notebook groups prior and future misses by skill. Optional tags persist in the existing log. Later correct answers on different prompts without hints and new misses change the ordering. Fresh retries use existing exposure rules. No cause is inferred.
+
+The fixed SAT bank grew from 840 to 852 with six original Math and six Reading & Writing challenges. Revised distractors in three Math families and reasoning across eight families. Before additions, the four Math domain counts were 200/152/152/135 (Algebra, Advanced Math, Data, Geometry). Reading & Writing counts were 69/61/43/28 (Conventions, Information, Craft, Expression). All eight domains are represented. Inventory is uneven and is not a test blueprint.
+
+Compared with https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing and https://satsuite.collegeboard.org/sat/whats-on-the-test/math/overview. Sixty existing verbal prompts were under 25 words even including instructions. Keep these drills for practice and exclude them from new full tests. This is a lower-bound screen only. Remaining work includes passage-only lengths, more Expression of Ideas items, student-produced responses, and independent editorial and difficulty review. Structural tests do not certify authenticity.
+
 ## Challenge rounds · December 2026
 
 20 original level-five questions bring the fixed bank to 840. Math, Reading & Writing and Mixed draw up to five unseen questions per round from the same inventory as daily practice. Short rounds and All seen are intentional. Difficulty is editorial, pending learner data.

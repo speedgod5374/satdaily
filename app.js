@@ -83,7 +83,7 @@ function prismNav(tab){const active=({Home:current,Learn:'library',Practice:'pra
 function enterStudy(action,id){
  engine.scrollTo(0,0)
  if(action!=='resume'&&action!=='daily')st.select(0)
- const routes={challenge:()=>st.startChallenge(id),sets:()=>st.startSet(id),daily:st.launch,resume:st.resume,adaptive:st.adaptive,custom:()=>st.go(2,0),timed:()=>st.go(3,0),stats:()=>st.go(4,0),mastery:()=>engine.show('Progress'),review:()=>engine.show('Review'),more:()=>engine.show('Tests'),library:()=>st.go(1,0),lesson:()=>st.lesson(st.library[id]),backup:st.settings,settings:()=>engine.show('Settings')}
+ const routes={notebook:()=>st.notebook(),challenge:()=>st.startChallenge(id),sets:()=>st.startSet(id),daily:st.launch,resume:st.resume,adaptive:st.adaptive,custom:()=>st.go(2,0),timed:()=>st.go(3,0),stats:()=>st.go(4,0),mastery:()=>engine.show('Progress'),review:()=>engine.show('Review'),more:()=>engine.show('Tests'),library:()=>st.go(1,0),lesson:()=>st.lesson(st.library[id]),backup:st.settings,settings:()=>engine.show('Settings')}
  routes[action]()
  if(engine.document.getElementById('m').childElementCount){document.body.classList.add('studying');engine.focus()}else closeStudy()
 }
@@ -108,6 +108,7 @@ function practice(){
  const sets=st.problemSets()
  const list=rw=>sets.filter(t=>t.rw===rw).map(t=>t.n?row(t.name,t.n+' Q'+(t.minutes?' · '+t.minutes+' min':''),'sets',t.id,rw?'rw':'math'):'<div class="subject-link">'+shape(rw?'rw':'math')+'<h3>'+safe(t.name)+'</h3><span class="row-count">All seen</span></div>').join('')
  return header('Practice')+`<div class="practice-list"><section class="card">${st.pending?row('Resume '+st.pending,'Continue your saved set','resume'):''}${d.pausedDaily?row('Resume Daily Plan',focus.l.name,'daily'):''}${row('Adaptive practice','A mixed set based on recent performance','adaptive')}${row('Custom practice','Choose skills, difficulty and length','custom',0,'math')}${row('Spaced review',st.queue(0).length+' due · '+st.queue(0,true).length+' mistakes','review')}${row('Timed assessments','Practice under time pressure','timed',0,'math')}${row('Full Tests and Topics','Full tests, topics and explanation pilot','more')}</section>
+ <section class="card">${row('Mistake Notebook','','notebook',0,'library')}</section>
  <section class="card"><h2>Challenge</h2>${st.challenges().map(t=>t.n?row(t.name,t.n+' Q','challenge',t.id,['math','rw','practice'][t.id]):'<p>'+safe(t.name)+' · All seen</p>').join('')}</section>
  <section class="card"><h2>Math Problem Sets</h2>${list(false)}</section>
  <section class="card"><h2>Reading &amp; Writing Sets</h2>${list(true)}</section></div>`}

@@ -162,10 +162,10 @@ console.log('SAT-only navigation, session archiving, preserved records and reloa
 // Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
 const cr=l.curriculumReport()
 assert.equal(Object.keys(l.curriculum).length,30)
-assert.equal(cr.fixed,840)
+assert.equal(cr.fixed,852)
 assert.equal(cr.covered,30)
 assert.equal(cr.issues.length,0)
-assert.equal(cr.unreviewed,840)
+assert.equal(cr.unreviewed,852)
 assert.equal(cr.verified,0)
 assert(cr.coverage.P3.fixed>0)
 assert(cr.coverage.P6.fixed>0)
@@ -301,7 +301,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
   for(let i=1;i<bits.length;i+=2){lib.module.exports.renderToString(bits[i],{throwOnError:true});formulas++}
  }
  const fresh=st.items.filter(q=>q.id.startsWith('fresh-'))
- assert.equal(fresh.length,712)
+ assert.equal(fresh.length,724)
  for(const q of fresh){
   assert(q.skill&&q.a.length===4&&q.hints.length&&q.academic.source==='original')
   ;[q.p,q.e,...q.a,...q.hints].forEach(inspect)
@@ -330,13 +330,13 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  }
  let s=load()
  assert.equal(s.problemSets().length,12)
- assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[10,10,20])
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[16,16,32])
  for(const q of s.challenges()[2].candidates){
   assert.equal(q.academic.difficulty,5)
   assert(q.e.length>80&&q.hints[0])
  }
  s.expose(s.challenges()[0].candidates[0]);s=load()
- assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[9,10,19])
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[15,16,31])
  for(const t of s.problemSets())assert(t.n>=5)
  const skipped=s.problemSets()[0].candidates[0]
  s.expose(skipped);s=load()
@@ -423,4 +423,36 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  })
  assert.equal(tested,554)
  console.log(tested,'parameterized math answer and distractor checks passed')
+}
+
+// Audit fixed SAT items only. Archived courses are outside the SAT taxonomy.
+{
+ const bank=st.items.filter(q=>q.academic)
+ assert.equal(new Set(bank.map(q=>q.p.trim())).size,852)
+ assert.equal(new Set(bank.map(q=>q.id)).size,852)
+ for(const q of bank){
+  assert.equal(new Set(q.a.map(x=>x.trim())).size,4,q.id)
+  assert(q.e.trim()&&q.a.every(x=>x.trim())&&q.academic.code)
+ }
+ const storage={}
+ function open(){
+  const b={...ctx,window:{addEventListener(){}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}}
+  vm.runInNewContext(src,b)
+  return b.window.study
+ }
+ let s=open()
+ const [a,b,c]=s.items.filter(q=>q.academic?.code==='M1')
+ s.record(a,a.a[1],120,'Challenge')
+ assert(!s.mistakes()[0].last.reason)
+ s.tag(0,'Misread the question')
+ s=open()
+ assert.equal(s.mistakes()[0].last.reason,'Misread the question')
+ s.record(b,b.a[0],45,'Practice',null,1)
+ assert.equal(s.mistakes()[0].wins,0)
+ s.record(c,c.a[0],60,'Practice')
+ assert.equal(s.mistakes()[0].wins,1)
+ s.record(a,a.a[2],60,'Practice')
+ assert.equal(s.mistakes()[0].wins,0)
+ assert.equal(s.mistakes()[0].misses.length,2)
+ console.log('852 unique items, notebook classification, reload and recovery passed')
 }
