@@ -1,6 +1,16 @@
 # SAT Daily
 
-## Resume here
+## Daily practice expansion · December 2026
+
+The deployed dashboard is index.html and app.js. It loads study.html and practice-bank.js from the same directory. Serve the repository over HTTP. Run node prism-test.cjs from the repository root.
+
+- 820 catalog entries across 30 curriculum skills. The 692 additions comprise 567 Math and 125 Reading & Writing questions across 156 authored prompts or template families, including numerical variants. Do not reorder variants or reuse IDs.
+- Daily sessions teach a strategy, offer an ungraded quick check when available, adapt after answers and end with mixed or due review. The 27 lesson guides use the existing reader and preserve the in-depth systems lesson. Practice has 12 topic sets including two timed rounds.
+- Older saved attempts, active sessions, scores and lesson records stay in place. The browser profile also records exposed IDs and generated prompt text. Spaced review links a new item to the earlier attempt by reviewOf. The mistake journal allows intentional retries.
+- Tests cover 30 serialized daily sessions, exhausted selections, review links, 554 math variants, formula rendering, migrations, charts and practice routes. Browser checks at 390 and 1366 pixels covered all lessons, set resume, explanations and daily completion.
+- Limits remain. Numerical variants can use the same strategy. A depleted pool can shorten a set or change the subject mix. Profiles are local to the browser and require a backup to transfer. Older unsubmitted exposures may be unknown. These are original practice materials with estimated difficulty. Independent editorial review, greater passage variety and additional constructed-response items remain future work.
+
+## Earlier release notes
 
 index.html is the complete, editable standalone app. No build or server is required. Open as a web page with JavaScript enabled. The app uses the Home, Practice, Review, Progress and Settings tabs from ee8a4180. Choose a course in the header. Home includes a study plan and All lessons. Practice opens adaptive sets, the set builder and timed assessments. Progress opens detailed analytics, including the all-course view. To move existing activity across file paths or origins, export in SAT Daily settings and restore in SAT Daily settings. Old backups contain SAT records only. Export a SAT Daily backup to include courses and new sessions. Browser storage does not sync across devices.
 

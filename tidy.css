@@ -87,7 +87,7 @@ html body #view .card .event{padding-block:12px;margin:0}
 html body #view .card .section-gap{margin-top:12px}
 html body #view .card .subject-link:first-child{margin-top:0}
 html body #view .card .subject-link h3{line-height:1.25;font-weight:600}
-html body #view .practice-list{max-width:840px}
+html body #view .practice-list{max-width:840px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 html body :is(#prefs,#scoreDialog,#historyDialog,#searchDialog){box-sizing:border-box;max-width:calc(100vw - 24px);max-height:90dvh;overflow:auto}
 html body #prefs form{gap:12px}
 @media(max-width:1100px){html body #view .glance .metric-icon{display:none}}

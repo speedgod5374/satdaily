@@ -1,5 +1,5 @@
 const vm=require('vm'),fs=require('fs'),html=fs.readFileSync('study.html','utf8')
-let src=html.slice(html.indexOf('const Q='),html.indexOf('Object.defineProperty(window,\'handlers')).replace('return {heroDaily','return {items,make,record,evidence,layout,selectDaily,satAnswer')
+let src=fs.readFileSync('practice-bank.js','utf8')+'\n'+html.slice(html.indexOf('const Q='),html.indexOf('Object.defineProperty(window,\'handlers')).replace('return {heroDaily','return {items,make,record,evidence,layout,selectDaily,satAnswer')
 let ctx={clearInterval,window:{addEventListener(){}},document:{addEventListener(){}},localStorage:{getItem(k){if(k==='satnb')return JSON.stringify({scores:[{m:640,r:600}],studyFocus:['Conventions','Math pacing']})},setItem(){}},matchMedia:()=>({matches:false}),console}
 vm.runInNewContext(src,ctx)
 let st=ctx.window.study
@@ -23,7 +23,10 @@ st.data.log[0].due='2020-01-01'
 const plan=st.layout(20)
 const i=plan.slots.findIndex(s=>s.review&&!s.rw)
 assert(i>=0)
-assert.equal(st.selectDaily(plan,i,[]).id,qs[0].id)
+const review=st.selectDaily(plan,i,[])
+assert.notEqual(review.id,qs[0].id)
+assert.equal(review.reviewOf,qs[0].id)
+assert.equal(review.academic.code,qs[0].academic.code)
 for(const q of qs.slice(0,2))st.record(q,q.a[0],80,'Practice')
 const skill=st.evidence().find(x=>x.id==='12:1')
 assert(skill.need<prev&&skill.retained)
@@ -159,13 +162,13 @@ console.log('SAT-only navigation, session archiving, preserved records and reloa
 // Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
 const cr=l.curriculumReport()
 assert.equal(Object.keys(l.curriculum).length,30)
-assert.equal(cr.fixed,128)
-assert.equal(cr.covered,28)
+assert.equal(cr.fixed,820)
+assert.equal(cr.covered,30)
 assert.equal(cr.issues.length,0)
-assert.equal(cr.unreviewed,128)
+assert.equal(cr.unreviewed,820)
 assert.equal(cr.verified,0)
-assert.equal(cr.coverage.P3.fixed,0)
-assert.equal(cr.coverage.P6.fixed,0)
+assert(cr.coverage.P3.fixed>0)
+assert(cr.coverage.P6.fixed>0)
 const visit=(id,path=[])=>{
  assert(l.curriculum[id]&&!path.includes(id))
  assert(l.curriculum[id].objective)
@@ -285,3 +288,124 @@ assert(!fs.readFileSync('insights.js','utf8').includes('<details'))
 assert(fs.readFileSync('index.html','utf8').includes('id="insightDialog"'))
 assert(fs.readFileSync('study-polish.css','utf8').includes('summary::-webkit-details-marker'))
 console.log('Chart disclosure removal and learning reveal styles passed')
+
+// Render the shipped formulas, including every numeric variation, with the actual reader engine.
+{
+ const lib={module:{exports:{}},exports:{}}
+ vm.runInNewContext(html.split('\n').find(line=>line.startsWith('<script>!function')).slice(8).split('</script>')[0],lib)
+ let formulas=0
+ function inspect(v){
+  assert(v&&typeof v==='string'&&!v.includes('undefined'))
+  const bits=v.split('$')
+  assert(bits.length%2===1,v)
+  for(let i=1;i<bits.length;i+=2){lib.module.exports.renderToString(bits[i],{throwOnError:true});formulas++}
+ }
+ const fresh=st.items.filter(q=>q.id.startsWith('fresh-'))
+ assert.equal(fresh.length,692)
+ for(const q of fresh){
+  assert(q.skill&&q.a.length===4&&q.hints.length&&q.academic.source==='original')
+  ;[q.p,q.e,...q.a,...q.hints].forEach(inspect)
+ }
+ assert.equal(Object.keys(ctx.window.satGuides).length,st.ls(0).length)
+ for(const g of Object.values(ctx.window.satGuides))Object.values(g).forEach(inspect)
+ console.log(fresh.length,'new items and',formulas,'KaTeX expressions checked')
+}
+
+// Thirty days of mixed results, with a real serialization and restart between days.
+{
+ let now=Date.UTC(2026,0,1,15),storage={},ids=new Set(),prompts=new Set(),reviews=0
+ const Clock=class extends Date{constructor(...a){super(...(a.length?a:[now]))}static now(){return now}}
+ function load(){
+  const box={...ctx,Date:Clock,window:{addEventListener(){}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}}
+  vm.runInNewContext(src.replace('return {items,make,record','return {dailySet,expose,items,make,record'),box)
+  return box.window.study
+ }
+ let s=load()
+ assert.equal(s.problemSets().length,12)
+ for(const t of s.problemSets())assert(t.n>=5)
+ const skipped=s.problemSets()[0].candidates[0]
+ s.expose(skipped);s=load()
+ assert(!s.problemSets()[0].candidates.some(q=>q.id===skipped.id))
+ for(let d=0;d<30;d++){
+  const p=s.layout(20,undefined,['balanced','phone','desktop'][d%3]),used=[]
+  for(let i=0;i<10;i++){
+   const q=s.selectDaily(p,i,used)
+   assert(q&&!ids.has(q.id)&&!prompts.has(q.p)&&q.id!==skipped.id)
+   if(!i)assert.equal(q.l+':'+q.s,p.focus)
+   if(q.reviewOf){
+    assert(ids.has(q.reviewOf))
+    const old=s.data.log.find(x=>x.id===q.reviewOf)
+    assert.equal(old.academic.code,q.academic.code)
+    reviews++
+   }
+   used.push(q);ids.add(q.id);prompts.add(q.p);s.expose(q)
+   const log=s.record(q,q.a[(d+i)%5?0:1],65,'Daily plan')
+   assert.equal(log.review,!!q.reviewOf)
+  }
+  s.data.dailyDone={date:s.day(),lesson:used[0].l,n:10};s.save()
+  now+=86400000;s=load()
+ }
+ assert(reviews>20)
+ assert(s.pick(s.ls(0),60).every(q=>!prompts.has(q.p)))
+ s.data.seenSAT=s.items.filter(q=>q.academic).map(q=>q.id)
+ assert(s.problemSets().every(t=>!t.n))
+ assert.equal(s.pick([s.library[10]],10).length,0)
+ assert.equal(s.dailySet(s.layout(20)).length,0)
+ console.log(ids.size,'distinct daily prompts,',reviews,'new review items, reloads and exhaustion passed')
+}
+
+// Check answer keys by substitution or an equivalent expression for each math template.
+{
+ let tested=0
+ const close=(a,b)=>Math.abs(a-b)<1e-7
+ ctx.window.extendSAT((id,code,l,s,level,p,answers,why,hint,rule,family)=>{
+  if(!/^[AMPG]/.test(code))return
+  const i=+id.split('-').pop(),n=i+3,a=i%5+2
+  if(family===id)return
+  if(family==='rational-exclusion'){assert.equal(answers[0],'There are no real solutions.');tested++;return}
+  const number=x=>Number(x.replaceAll('$','').replaceAll('\\pi','').replace(/\\frac\{(\d+)\}\{(\d+)\}/,(_,x,y)=>String(x/y)))
+  const works=x=>({
+    'linear-group':a*(3*((x+7)/6)-5)+7===a*n+7,
+    identity:n*(1+x-(n-a))-a===(n-a)+n*(a+1),
+    'parallel-line':x-n===n,
+    perpendicular:x+n*a===a+1,
+    'linear-offset':(40*a+n-x)/40===(70*a+n-x)/70,
+    'linear-change':x/n===(n+2*a-n)/2,
+    'parallel-parameter':(x-2)/n===3*a/a,
+    'hidden-sum':x===((n+a)/2)**2-((n-a)/2)**2,
+    intersection:x+n===(a+2)*n-n,
+    'integer-bound':a*n+5-a*x>5&&a*n+5-a*(x+1)<=5,
+    'two-bounds':x===Array.from({length:30},(_,j)=>j).filter(j=>3*j+2<=3*(n+a)+2&&7-2*j<7-2*n).length,
+    'cross-term':(a-n)**2+(1+n)**2===a*a+1+x+2*n*n,
+    powers:x+a===Math.log2(Math.sqrt(8**(2*n))),
+    radicals:close(x*Math.sqrt(2),Math.sqrt(2*n*n)+Math.sqrt(2*a*a)),
+    tangent:(2*n)**2===4*(x-a-1),
+    'root-gap':(2*(n+a))**2-4*x===(2*a)**2,
+    'vertex-shift':x===2*(n**2-2*n*n+n*n+a)-n,
+    'exponential-time':x===10*n*Math.cbrt(80*n/(10*n))**5,
+    composition:x>0&&a*((2*x+n)-n)**2+1===4*a*n*n+1,
+    ratio:3*x/8+2*n===5*x/8,
+    units:x/(a*100**2)===n/100,
+    rate:close(x/(60*n)+x/(120*n),1),
+    percent:close(x*1.2*.75,90*n),
+    mean:(n*(n+a)-x)/(n-1)===n+a-1,
+    weighted:close(((n+40)+x*(n+60))/(1+x),n+56),
+    residual:a*n+n+x===(a+1)*n-3,
+    prediction:x-a-1===n+2*a+3*((n+7*a)-(n+2*a))/5,
+    conditional:close(x*(10*n-5*n),4*n-(n+a)),
+    margin:close(x/(a*1000)*100-a,n+40),
+    rect:((4*n+2*a)/2)**2-2*x===n*n+(n+a)**2,
+    cylinder:(x/(2*a))**2*a===n*n*a,
+    similarity:close(((6*n-x)/(6*n))**2,4/9)&&x<6*n,
+    exterior:x===n+30,
+    altitude:x>0&&x*x===4*n*n,
+    complement:close(x*(4*n/Math.hypot(3*n,4*n)),3*n),
+    circle:x>0&&(x/2)**2-n*n-a*a===2*n+1-a*a,
+    sector:close(x/(n*n),a/(2*n))
+  })[family]
+  assert.deepEqual(Array.from(answers,v=>works(number(v))),[true,false,false,false],id)
+  tested++
+ })
+ assert.equal(tested,554)
+ console.log(tested,'parameterized math answer and distractor checks passed')
+}
