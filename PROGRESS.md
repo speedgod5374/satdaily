@@ -1,5 +1,11 @@
 # SAT Daily
 
+## Phase 2 · December 2026
+
+Practice → Training adds seven Desmos Academy labs with local plots and numeric checks, five-question speed rounds with subject pacing and skill breakdowns, vocabulary practice and explicit recall, and cross-family transfer using recent misses first. Seven follow-ups and eight context items bring the bank to 867. Shared exposure rules apply. Lab checks are stored separately from SAT attempts.
+
+The local guided models are limited to the lesson expressions. Free entry opens the official College Board Desmos calculator separately. Regression uses five fixed x values. Speed targets are training heuristics, not score predictions. Tested Chromium mobile and desktop widths, fits, transfer, timed launches and recall.
+
 ## Phase 1 · December 2026
 
 Practice → Mistake Notebook groups prior and future misses by skill. Optional tags persist in the existing log. Later correct answers on different prompts without hints and new misses change the ordering. Fresh retries use existing exposure rules. No cause is inferred.

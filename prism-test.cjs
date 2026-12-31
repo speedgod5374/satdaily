@@ -162,10 +162,10 @@ console.log('SAT-only navigation, session archiving, preserved records and reloa
 // Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
 const cr=l.curriculumReport()
 assert.equal(Object.keys(l.curriculum).length,30)
-assert.equal(cr.fixed,852)
+assert.equal(cr.fixed,867)
 assert.equal(cr.covered,30)
 assert.equal(cr.issues.length,0)
-assert.equal(cr.unreviewed,852)
+assert.equal(cr.unreviewed,867)
 assert.equal(cr.verified,0)
 assert(cr.coverage.P3.fixed>0)
 assert(cr.coverage.P6.fixed>0)
@@ -301,7 +301,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
   for(let i=1;i<bits.length;i+=2){lib.module.exports.renderToString(bits[i],{throwOnError:true});formulas++}
  }
  const fresh=st.items.filter(q=>q.id.startsWith('fresh-'))
- assert.equal(fresh.length,724)
+ assert.equal(fresh.length,739)
  for(const q of fresh){
   assert(q.skill&&q.a.length===4&&q.hints.length&&q.academic.source==='original')
   ;[q.p,q.e,...q.a,...q.hints].forEach(inspect)
@@ -428,8 +428,8 @@ console.log('Chart disclosure removal and learning reveal styles passed')
 // Audit fixed SAT items only. Archived courses are outside the SAT taxonomy.
 {
  const bank=st.items.filter(q=>q.academic)
- assert.equal(new Set(bank.map(q=>q.p.trim())).size,852)
- assert.equal(new Set(bank.map(q=>q.id)).size,852)
+ assert.equal(new Set(bank.map(q=>q.p.trim())).size,867)
+ assert.equal(new Set(bank.map(q=>q.id)).size,867)
  for(const q of bank){
   assert.equal(new Set(q.a.map(x=>x.trim())).size,4,q.id)
   assert(q.e.trim()&&q.a.every(x=>x.trim())&&q.academic.code)
@@ -454,5 +454,11 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  s.record(a,a.a[2],60,'Practice')
  assert.equal(s.mistakes()[0].wins,0)
  assert.equal(s.mistakes()[0].misses.length,2)
- console.log('852 unique items, notebook classification, reload and recovery passed')
+ console.log('867 unique items, notebook classification, reload and recovery passed')
 }
+for(const [data,exp,expected] of [[[1,7,9,7,1],false,[-2,8,1]],[[2,3,4.5,6.75,10.125],true,[2,1.5]],[[16,8,4,2,1],true,[16,.5]]]){
+ const result=st.fitLab(data,exp)
+ expected.forEach((v,i)=>assert(Math.abs(result[i]-v)<1e-6))
+}
+assert.equal(st.items.filter(q=>q.id.startsWith('fresh-lab-')).length,7)
+console.log('Academy fits and follow-up coverage passed')
