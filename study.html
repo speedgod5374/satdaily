@@ -958,6 +958,25 @@ body:has(#paper.padFull){overflow:hidden}
 [data-theme=dark] .lab{filter:invert(.91) hue-rotate(180deg)}
 @media(max-width:760px){.lab{grid-template-columns:100%}.labPlot{grid-row:1;border-bottom:1px solid #ccc}.labPlot canvas{height:265px}.lab .expr{min-height:44px;font-size:15px}.labRows{border:0}.labRows>label,#labRead{padding:7px 12px}}
 </style>
+<style>
+#view .academyHome{display:grid;gap:24px;--plot:#2367d3;--alt:#d44653;--wash:#edf4ff;--tile:#fff;--edge:#dfe3ea;--legend:#586374}
+[data-theme=dark] #view .academyHome{--plot:#83b3ff;--alt:#ff919e;--wash:#202f47;--tile:#24262a;--edge:#40444a;--legend:#c3c9d1}
+#view .academyHome .labStatus{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;padding:16px 20px;border-radius:16px;background:var(--wash)}
+#view .labStatus>div{flex:1;max-width:420px;min-width:130px}
+#view .labStatus button.primary{width:auto;min-height:44px;padding:10px 18px}
+.labTrack{display:flex;gap:4px;margin-top:10px}
+.labTrack i{height:6px;flex:1;border-radius:5px;background:var(--plot);opacity:.18}
+.labTrack i.passed{opacity:1}
+html body #m #view .academyHome h2{margin:0 0 10px;font-size:19px;color:inherit}
+.labGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
+html body #m #view .labGrid button.labTile{display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:12px;gap:15px;white-space:normal;line-height:1.3;font-size:17px;background:var(--tile);color:inherit;border:1px solid var(--edge);border-radius:16px;box-shadow:0 2px 4px #00000005;margin:0;min-width:0}
+html body #m #view .labGrid button:is(.upcoming,:focus-visible){border-color:var(--plot)}
+#view .labTile .labNum{display:block;color:var(--legend);font-size:13px;margin-bottom:4px;font-weight:500}
+html body #m #view .labGrid .labTile svg{display:block;flex:none;width:88px;height:auto;background:var(--wash);border-radius:9px;color:var(--plot)}
+.labTile svg .second{stroke:var(--alt)}
+.labTile svg circle:not(.ring){fill:var(--alt);stroke:var(--tile);stroke-width:1.2}
+@media(max-width:560px){#view .academyHome{gap:18px}#view .academyHome .labStatus{padding:12px;gap:8px;font-size:14px}#view .labStatus button.primary{padding:8px 12px;font-size:14px}html body #m #view .labGrid .labTile svg{width:68px}html body #m #view .labGrid button.labTile{font-size:16px;padding:10px;gap:12px}.labGrid{gap:8px}}
+</style>
 </head>
 <body><div id="warn" role="status"></div>
 <main id="m"></main>
@@ -2583,10 +2602,31 @@ function fitLab(ys,exp){
  const b=(lo+hi)/2
  return [scale(b),b]
 }
+function labPreview(i){
+ const lines=[
+ '<path d="M10 6Q43 110 76 6"/><path class="second" d="M5 73L87 40"/><circle cx="47" cy="57" r="4"/>',
+ '<path d="M8 70L49 7"/><path class="second" d="M39 72L80 9"/>',
+ '<path d="M6 68Q42 -42 90 65"/>'+[[15,45],[30,21],[47,17],[62,27],[80,46]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3"/>').join(''),
+ '<path d="M5 64C58 64 71 48 84 6"/>'+[[12,63],[34,62],[53,58],[69,42],[81,15]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3"/>').join(''),
+ '<path d="M7 70Q47 -43 87 70" stroke-dasharray="3 6" opacity=".45"/><path d="M27 28Q47 0 67 28"/><path class="second" d="M5 28H90"/><circle cx="27" cy="28" r="4"/><circle cx="67" cy="28" r="4"/>',
+ '<path d="M4 8L56 35L4 68Z" fill="currentColor" opacity=".16" stroke="none"/><path d="M4 8L88 52"/><path class="second" d="M4 68L93 12"/>',
+ '<circle class="ring" cx="48" cy="40" r="30"/><path class="second" d="M4 25H92"/><circle cx="22" cy="25" r="4"/><circle cx="74" cy="25" r="4"/>'
+ ]
+ return '<svg aria-hidden="true" viewBox="0 0 96 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path opacity=".18" stroke-width="1" d="M16 0V80M32 0V80M48 0V80M64 0V80M80 0V80M0 16H96M0 32H96M0 48H96M0 64H96"/>'+lines[i]+'</svg>'
+}
+function academyHome(){
+ const done=labs.filter((_,i)=>D.labPass?.[i]).length
+ const next=Number.isInteger(D.lastLab)&&labs[D.lastLab]&&!D.labPass?.[D.lastLab]?D.lastLab:labs.findIndex((_,i)=>!D.labPass?.[i])
+ const titles=['A Moving Tangent','Systems with a Parameter','Quadratic Regression','Exponential Regression','Domain Restrictions','Feasible Regions','Circles and Chords']
+ const groups=[['Parameters',[0,1]],['Regression',[2,3]],['Constraints and Geometry',[4,5,6]]]
+ const progress='<div class="labStatus"><div><strong>'+done+' of '+labs.length+' labs complete</strong><div class="labTrack">'+labs.map((_,i)=>'<i class="'+(D.labPass?.[i]?'passed':'')+'"></i>').join('')+'</div></div>'+(next<0?'':btn((next===D.lastLab?'Resume':done?'Continue':'Start')+' lab '+(next+1),()=>academy(next),'primary'))+'</div>'
+ const sections=groups.map(([title,ids])=>'<section><h2>'+title+'</h2><div class="labGrid">'+ids.map(i=>btn(labPreview(i)+'<span><span class="labNum">Lab 0'+(i+1)+(D.labPass?.[i]?' · Complete':'')+'</span><strong>'+titles[i]+'</strong></span>',()=>academy(i),'labTile'+(next===i?' upcoming':''))).join('')+'</div></section>').join('')
+ draw('<div class="academyHome">'+progress+sections+'</div>','Desmos Academy')
+}
 function training(id){
  page=2;handlers=[]
  const logs=events(0),sat=items.filter(q=>q.academic)
- if(id===0)return draw(labs.map(([name],i)=>btn(esc(name)+(D.labPass?.[i]?' · Passed':''),()=>academy(i),'plain')).join(''),'Desmos Academy')
+ if(id===0)return academyHome()
  if(id===1)return draw([false,true].map(rw=>{
   const name=rw?'Reading & Writing':'Math',mode='Speed · '+name
   const pool=sat.filter(q=>reading(library[q.l])===rw&&instructionalDifficulty(q)>=3)
@@ -2622,20 +2662,31 @@ function training(id){
  }
  return draw(panel('Same skill, new setting',used.length?'<p>'+used.map(q=>esc(q.academic.skill)).join(' · ')+'</p>'+btn('Start '+used.length+(used.length===1?' question':' questions'),()=>begin(used,'Concept Transfer'),'primary'):seen.size?'No fresh matches for your recent skills.':'Complete a practice question to unlock a related exercise.'),'Concept Transfer')
 }
-function academy(i){
+function academy(i,reset=false){
+ D.lastLab=i;save()
  handlers=[];page=2
  const [name,code,f,g,param,min,max,start,task,answer,steps,why]=labs[i]
  const exp=i===3,ys=exp?[2,3,4.5,6.75,10.125]:[1,7,9,7,1]
- let k=start,zoom=1,hidden=new Set()
+ const drafts=D.labDrafts??={}
+ if(reset){delete drafts[i];save()}
+ const draft=drafts[i]
+ if(draft?.ys?.length===5)ys.splice(0,5,...draft.ys)
+ let k=draft?.k??start,zoom=draft?.zoom??1,hidden=new Set(draft?.hidden)
+ function remember(){drafts[i]={ys,k,zoom,hidden:[...hidden],answer:$('labAns').value};save()}
  const row=(n,expr)=>'<div class="expr"><button aria-label="Toggle plot '+n+'" data-plot="'+n+'">'+n+'</button>'+math('$'+expr+'$')+'</div>'
- const controls=param?'<label>'+param+' = <output id="paramVal"></output><input aria-label="Parameter '+param+'" id="slideLab" type="range" min="'+min+'" max="'+max+'" step=".25" value="'+start+'"></label>':'<div style="padding:8px 10px 0">x₁ above · y₁ below</div><div class="labTable">'+ys.map((y,x)=>'<label>'+x+'<input aria-label="y at x '+x+'" type="number" step="any" value="'+y+'"></label>').join('')+'</div>'
+ const controls=param?'<label>'+param+' = <output id="paramVal"></output><input aria-label="Parameter '+param+'" id="slideLab" type="range" min="'+min+'" max="'+max+'" step=".25" value="'+k+'"></label>':'<div style="padding:8px 10px 0">x₁ above · y₁ below</div><div class="labTable">'+ys.map((y,x)=>'<label>'+x+'<input aria-label="y at x '+x+'" type="number" step="any" value="'+y+'"></label>').join('')+'</div>'
  const check=()=>{const v=$('labAns').value.trim(),pass=v!==''&&Number(v)===answer
  if(pass){(D.labPass??={})[i]=true;save()}
  $('labMsg').textContent=pass?'Correct.':v?'Try again or check the solution.':'Enter a number.'
  if(pass)$('labWhy').hidden=false}
- draw('<div class="labTop">'+btn('All labs',()=>training(0),'plain')+'<a href="https://www.desmos.com/testing/collegeboard/graphing" target="_blank" rel="noopener noreferrer">Open SAT calculator ↗</a></div><section class="box stack"><h2>'+name+'</h2><p>'+task+'</p><p>'+steps+'</p><div class="lab"><div class="labRows">'+row(1,f)+(g?row(2,g):'')+controls+'<div id="labRead" aria-live="polite"></div></div><div class="labPlot"><canvas id="labCanvas" aria-label="Interactive graph. Values shown beside expressions."></canvas><div>'+btn('+',()=>resize(1.25),'plain','aria-label="Zoom in"')+btn('−',()=>resize(.8),'plain','aria-label="Zoom out"')+btn('Reset',()=>academy(i),'plain')+'</div></div></div><div class="labTop"><input id="labAns" aria-label="Numeric answer" placeholder="Your answer" type="number" step="any">'+btn('Check',check,'primary')+btn('Solution',()=>{$('labWhy').hidden=false},'plain')+'</div><div role="status" id="labMsg"></div><div hidden id="labWhy">'+math(why)+'</div>'+btn('Practice this skill',()=>{const first=items.filter(q=>q.id==='fresh-lab-'+i&&unseen()(q));begin([...first,...freshMix(items.filter(q=>q.academic?.code===code),3-first.length,first)],'Academy · '+name)},'plain')+'</section>','Desmos Academy')
+ draw('<div class="labTop">'+btn('All labs',()=>training(0),'plain')+'<a href="https://www.desmos.com/testing/collegeboard/graphing" target="_blank" rel="noopener noreferrer">Open SAT calculator ↗</a></div><section class="box stack"><h2>'+name+'</h2><p>'+task+'</p><p>'+steps+'</p><div class="lab"><div class="labRows">'+row(1,f)+(g?row(2,g):'')+controls+'<div id="labRead" aria-live="polite"></div></div><div class="labPlot"><canvas id="labCanvas" aria-label="Interactive graph. Values shown beside expressions."></canvas><div>'+btn('+',()=>resize(1.25),'plain','aria-label="Zoom in"')+btn('−',()=>resize(.8),'plain','aria-label="Zoom out"')+btn('Reset',()=>academy(i,true),'plain')+'</div></div></div><div class="labTop"><input id="labAns" aria-label="Numeric answer" placeholder="Your answer" type="number" step="any">'+btn('Check',check,'primary')+btn('Solution',()=>{$('labWhy').hidden=false},'plain')+'</div><div role="status" id="labMsg"></div><div hidden id="labWhy">'+math(why)+'</div>'+btn('Practice this skill',()=>{const first=items.filter(q=>q.id==='fresh-lab-'+i&&unseen()(q));begin([...first,...freshMix(items.filter(q=>q.academic?.code===code),3-first.length,first)],'Academy · '+name)},'plain')+'</section>','Desmos Academy')
  function resize(factor){zoom=Math.min(4,Math.max(.35,zoom*factor));paint()}
+ $('labAns').value=draft?.answer??''
+ $('labAns').onchange=remember
  const canvas=$('labCanvas')
+ canvas.closest('.lab').addEventListener('change',remember)
+ canvas.closest('.lab').addEventListener('click',e=>{if(canvas.isConnected&&e.target.closest('button'))remember()})
+ hidden.forEach(n=>{canvas.closest('.lab').querySelector('[data-plot="'+n+'"]').style.opacity='.35'})
  canvas.parentElement.parentElement.querySelectorAll('[data-plot]').forEach(b=>b.onclick=()=>{const n=+b.dataset.plot;hidden.has(n)?hidden.delete(n):hidden.add(n);b.style.opacity=hidden.has(n)?.35:1;paint()})
  if(param)$('slideLab').oninput=e=>{k=+e.target.value;paint()}
  else document.querySelectorAll('.labTable input').forEach((el,x)=>el.oninput=()=>{ys[x]=el.valueAsNumber;paint()})
