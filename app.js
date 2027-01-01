@@ -72,7 +72,7 @@ function sync(){
  const log=st.events(0)
  state={goal:engine.profile.target||1600,history:(engine.profile.scores||[]).filter(q=>Number.isInteger(q.m)&&Number.isInteger(q.r)&&q.m>=200&&q.m<=800&&q.r>=200&&q.r<=800).sort((a,b)=>String(a.d||'').localeCompare(String(b.d||''))),done:log.length,correct:log.filter(a=>a.ok).length,review:st.queue(0,true).map(q=>safe(st.library[q.l].name)).slice(0,4)}
  state.score=state.history.at(-1)||null
- profiles=st.evidence();planData=d.daily||st.layout(d.minutes||20,profiles);focus=profiles.find(x=>x.id===planData.focus)||profiles[0]
+ profiles=st.evidence();planData=d.daily||st.layout(st.minutesFor(),profiles);focus=profiles.find(x=>x.id===planData.focus)||profiles[0]
  completed=!d.daily&&d.dailyDone?.date===st.day()
  $('sideGoal').textContent='Goal: '+state.goal
  const ring=document.querySelector('.small-orbit');if(ring){const pct=state.score?Math.max(0,Math.min(100,(points(state.score)-400)/(state.goal-400)*100)):0;ring.style.setProperty('--goal-fill',pct+'%');ring.style.setProperty('--ring-fill',pct===100?'var(--good)':'var(--goal-progress)');ring.setAttribute('aria-hidden','true')}
@@ -88,14 +88,14 @@ function enterStudy(action,id){
  if(action==='more')return go('tests')
  engine.scrollTo(0,0)
  if(action!=='resume'&&action!=='daily')st.select(0)
- const routes={bank:()=>st.bankPage(id||{}),reports:()=>st.reports(id||''),diag:st.diagnostic,full:st.fullSAT,guided:st.pilotStart,training:()=>st.training(id),notebook:()=>st.notebook(),challenge:()=>st.startChallenge(id),sets:()=>st.startSet(id),daily:st.launch,resume:st.resume,adaptive:st.adaptive,custom:()=>st.go(2,0),timed:()=>st.go(3,0),stats:()=>st.go(4,0),mastery:()=>engine.show('Progress'),review:()=>engine.show('Review'),more:()=>engine.show('Tests'),library:()=>st.go(1,0),lesson:()=>st.lesson(st.library[id]),backup:st.settings,settings:()=>engine.show('Settings')}
+ const routes={retention:()=>st.lesson(st.library[id]),bank:()=>st.bankPage(id||{}),reports:()=>st.reports(id||''),diag:st.diagnostic,full:st.fullSAT,guided:st.pilotStart,training:()=>st.training(id),notebook:()=>st.notebook(),challenge:()=>st.startChallenge(id),sets:()=>st.startSet(id),daily:st.launch,resume:st.resume,adaptive:st.adaptive,custom:()=>st.go(2,0),timed:()=>st.go(3,0),stats:()=>st.go(4,0),mastery:()=>engine.show('Progress'),review:()=>engine.show('Review'),more:()=>engine.show('Tests'),library:()=>st.go(1,0),lesson:()=>st.lesson(st.library[id]),backup:st.settings,settings:()=>engine.show('Settings')}
  routes[action]()
  if(engine.document.getElementById('m').childElementCount){document.body.classList.add('studying');engine.focus()}else closeStudy()
 }
 function row(title,sub,action,id,type='rw'){
  if(action!=='lesson')type=({daily:'practice',resume:'practice',adaptive:'practice',custom:'sliders',review:'bookmark',timed:'clock',more:'library'})[action]||type
  const label=title.replace(/\b[a-z]+\b/g,(w,i)=>i&&['a','an','of','to','and','in','the','for','with','on','or','at','by'].includes(w)?w:w[0].toUpperCase()+w.slice(1))
- const detail=action==='sets'||action==='training'||action==='challenge'?sub:action==='review'&&sub.includes('retention checks')?sub.split(' ')[0]+' planned':action==='review'? [st.queue(0).length+' due',st.queue(0,true).length?st.queue(0,true).length+' mistake'+(st.queue(0,true).length===1?'':'s'):''].filter(Boolean).join(' · '):action==='daily'?sub.split(' questions')[0]+(sub.startsWith('Question ')?'':sub.startsWith('1 ')?' question':' questions'):action==='lesson'&&sub.startsWith('Completed · ')?'Completed':action==='lesson'&&sub.includes(' evidence')&&sub.includes(' · ')?sub.split(' · ')[0]:''
+ const detail=action==='retention'?sub:action==='sets'||action==='training'||action==='challenge'?sub:action==='review'&&sub.includes('retention checks')?sub.split(' ')[0]+' planned':action==='review'? [st.queue(0).length+' due',st.queue(0,true).length?st.queue(0,true).length+' mistake'+(st.queue(0,true).length===1?'':'s'):''].filter(Boolean).join(' · '):action==='daily'?sub.split(' questions')[0]+(sub.startsWith('Question ')?'':sub.startsWith('1 ')?' question':' questions'):action==='lesson'&&sub.startsWith('Completed · ')?'Completed':action==='lesson'&&sub.includes(' evidence')&&sub.includes(' · ')?sub.split(' · ')[0]:''
  return `<button class="subject-link" onclick="enterStudy('${action}',${id??0})">${shape(type)}<h3>${safe(label)}</h3>${detail?'<span class="row-count">'+safe(detail)+'</span>':''}${icon('chevron')}</button>`
 }
 function note(){return '<button class="textbtn backup-link" onclick="enterStudy(\'backup\')">Export or restore progress</button>'}
@@ -105,10 +105,58 @@ function sessionCard(){
 }
 function scheduleCard(){
  const p=planData
- return `<section class="card schedule-card"><div class="card-head"><h2>Today’s Plan</h2><button class="textbtn" onclick="openPrefs()">Adjust</button></div>${row(focus.l.name,p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',(p.slots.length-p.review)+' questions selected by skill and difficulty','daily',0,'math')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due today','review')}</section>`
+ return `<section class="card schedule-card"><div class="card-head"><h2>Today’s Plan</h2><button class="textbtn" onclick="openPrefs()">Adjust</button></div><p class="reason3">${safe(p.why)}</p>${row(focus.l.name,p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',(p.slots.length-p.review)+' questions selected by skill and difficulty','daily',0,'math')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due today','review')}</section>`
 }
 function pathsCard(){return '<section class="card paths-card"><div class="card-head"><h2>Continue Learning</h2><button class="textbtn" onclick="go(\'library\')">All Lessons</button></div>'+st.plan(0).slice(0,2).map(l=>row(l.name,l.u,'lesson',l.id,profiles.find(x=>x.l.id===l.id)?.rw?'rw':'math')).join('')+'</section>'}
-function plan(){return header('Study Plan')+`<div class="columns"><div class="stack">${sessionCard()}${scheduleCard()}</div><section class="card"><h2>Skill Priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}</section></div>`}
+function weekCard(){
+ const days=st.weeklyPlan()
+ return `<section class="card week3"><h2>Next Seven Days</h2>${days.map(({date,minutes,focus:x,n,review,rw},i)=>{
+ const locked=!i&&(d.daily||completed)
+ const title=locked&&completed?'Session complete':n?x.l.name:'No unseen questions'
+ return `<div class="slot3"><time datetime="${date}">${i?new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'}):'Today'}</time><button class="textbtn" onclick="enterStudy('lesson',${x.l.id})" ${!n||completed&&!i?'disabled':''}>${safe(title)}</button><select aria-label="Minutes for ${date}" onchange="setMinutes('${date}',this.value)" ${locked?'disabled':''}>${[10,20,30,45].map(m=>'<option value="'+m+'" '+(m===minutes?'selected':'')+'>'+m+' min</option>').join('')}</select></div>`
+ }).join('')}<p>Upcoming lessons adjust after practice. Tap a lesson to study early.</p></section>`
+}
+function setMinutes(date,v){
+ const times=d.weekMinutes??={}
+ for(const key of Object.keys(times))if(key<st.day())delete times[key]
+ times[date]=+v;st.save();render()
+}
+function plan(){
+ const x=focus
+ return header('Study Plan')+`<div class="columns"><div class="stack">${sessionCard()}${weekCard()}</div><div class="stack">${scheduleCard()}<section class="card"><h2>Skill Priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}</section>${retentionCard()}</div></div>`
+}
+function retentionCard(){
+ const due=st.queue(0),held=profiles.filter(x=>x.label==='Holding up')
+ const pending=profiles.filter(x=>x.label==='Check retention')
+ return `<section class="card road3"><h2>Retention</h2><p>${held.length} holding up · ${pending.length} need a later check</p>${due.length?row('Spaced review',due.length+' due','review'): '<p>No reviews due today.</p>'}${held.concat(pending).slice(0,4).map(x=>row(x.name,x.label,'retention',x.l.id,x.rw?'rw':'math')).join('')}</section>`
+}
+function roadCard(){
+ const q=state.score,best=Math.max(0,...state.history.map(points)),goal=state.goal
+ const targets=[...new Set([1500,1550,goal].filter(x=>x<=goal))]
+ const last=state.history.at(-2)
+ const change=(k)=>!last?'':(q[k]-last[k]>=0?' +':' ')+(q[k]-last[k])
+ return `<section class="card road3"><div class="card-head"><h2>Road to ${goal}</h2><button class="textbtn" onclick="openScore()">Record score</button></div>
+ ${q?`<p>Latest ${points(q)} · Best ${best}</p><p>Math ${q.m}${change('m')} · Reading &amp; Writing ${q.r}${change('r')}${last?' vs. previous test':''}</p>`:'<p>Record a Bluebook test to track your milestones.</p>'}
+ <div class="targets3">${targets.map(t=>`<div><strong>${t}</strong><span>${best>=t?'Reached':q?(t-points(q))+' to go':'—'}</span></div>`).join('')}</div>
+ ${q?`<button class="textbtn" onclick="reviewScore()">Review Bluebook results</button>${(q.domains||[]).map(domain=>`<button class="domain3" onclick="enterStudy('bank',{domain:this.textContent,status:'Unseen'})">${safe(domain)}</button>`).join('')}`:''}</section>`
+}
+function reviewScore(){
+ if(!state.score)return openScore()
+ const dlg=$('analysis3')
+ $('test3').innerHTML=state.history.map((q,i)=>'<option value="'+i+'">'+safe(scoreDate(q))+' · '+points(q)+'</option>').join('')
+ $('test3').value=state.history.length-1;loadReport();dlg.showModal()
+}
+function loadReport(){
+ const q=state.history[+$('test3').value]
+ const domains=[...new Set(Object.values(st.curriculum).map(x=>x.domain))]
+ $('domains3').innerHTML=domains.map(name=>`<label><input type="checkbox" value="${safe(name)}" ${q.domains?.includes(name)?'checked':''}>${safe(name)}</label>`).join('')
+ $('report3').textContent='Math '+q.m+' / 800 · Reading & Writing '+q.r+' / 800'
+}
+function saveReport(){
+ const q=state.history[+$('test3').value]
+ q.domains=[...$('domains3').querySelectorAll('input:checked')].map(x=>x.value)
+ engine.persistProfile();$('analysis3').close();render()
+}
 const tools25=[['Question Bank','bank'],['Mistake Notebook','notebook'],['Session Reports','reports'],['Desmos Academy','training',0],['Speed Training','training',1],['Vocabulary Lab','training',2],['Concept Transfer','training',3]]
 function training(){
  const modes=['Desmos Academy','Speed Training','Vocabulary Lab','Concept Transfer']
@@ -116,7 +164,7 @@ function training(){
  const art=['<path d="M0 0 Q50 138 100 0 M0 86L100 53"/>','<circle cx="50" cy="45" r="32"/><path d="M50 45L68 26M45 5H55M50 5V13"/>','<path d="M8 20Q30 13 50 25Q70 13 92 20V69Q70 62 50 74Q30 62 8 69ZM50 25V74M18 33L39 36M18 44L39 47M61 36L82 33M61 47L82 44"/>','<path d="M10 25H28C48 25 52 64 72 64H90M10 64H28C48 64 52 25 72 25H90M78 13L90 25L78 37M78 52L90 64L78 76"/>']
  return header('Training')+'<div class="hub25">'+modes.map((name,i)=>`<button onclick="enterStudy('training',${i})"><svg viewBox="0 0 100 90" aria-hidden="true">${art[i]}</svg><strong>${name}</strong><span>${info[i]}</span></button>`).join('')+'</div>'
 }
-function tests(){return header('Tests')+`<div class="columns"><section class="card"><h2>Assessments</h2>${d.modules||st.pending?row('Resume test or session','','resume'):''}${row('Diagnostic','','diag',0,'practice')}${row('Timed sets','','timed',0,'clock')}${row('Full practice test','','full',0,'tests')}</section><section class="card"><h2>Bluebook</h2>${row('Record score','','score',0,'progress')}${row('Test history','','history',0,'plan')}<a class="textbtn" href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener">Open Bluebook ↗</a></section></div>`}
+function tests(){return header('Tests')+`<div class="columns"><section class="card"><h2>Assessments</h2>${d.modules||st.pending?row('Resume test or session','','resume'):''}${row('Diagnostic','','diag',0,'practice')}${row('Timed sets','','timed',0,'clock')}${row('Full practice test','','full',0,'tests')}</section><section class="card"><h2>Bluebook</h2><button class="textbtn" onclick="reviewScore()">Review results</button>${row('Record score','','score',0,'progress')}${row('Test history','','history',0,'plan')}<a class="textbtn" href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener">Open Bluebook ↗</a></section></div>`}
 function more(){return header('More')+'<section class="card">'+nav.map(([key,title])=>`<button class="subject-link" onclick="go('${key}')">${shape(key)}<h3>${title}</h3>${icon('chevron')}</button>`).join('')+'</section>'}
 function practice(){
  const sets=st.problemSets()
@@ -130,7 +178,7 @@ function library(){const pool=st.ls(0);return header('Learning Library','')+'<di
 function render(){
  sync();$('view').innerHTML=({home,plan,practice,progress,library,training,tests,more}[current])()
  if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('beforebegin','<section class="card">'+row('Session Reports','','reports',0,'progress')+row('Mistake Notebook','','notebook',0,'bookmark')+'</section>')
- if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend',insightCards());
+ if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend','<div class="columns roadGrid">'+roadCard()+retentionCard()+'</div>'+insightCards());
  if(current==='progress')$('view').insertAdjacentHTML('beforeend','<div class="desk analytics-grid"><div class="activity-pair">'+weekly()+heatmap()+'</div>'+scoreTrend()+'</div>'+note());
  if(current==='progress')$('view').querySelector('.stack:last-child').insertAdjacentHTML('afterbegin','<section class="card"><h2>Skill Mastery</h2>'+profiles.slice(0,3).map(x=>row(x.name,x.label==='Insufficient evidence'?x.label:x.label+' · '+x.confidence+' evidence','lesson',x.l.id,x.rw?'rw':'math')).join('')+'<button class="textbtn" onclick="enterStudy(\'mastery\')">Full skill and score report</button></section>')
 }
@@ -146,7 +194,7 @@ $('prefs').querySelector('form').insertAdjacentHTML('beforeend','<button class="
 $('prefs').onclose=()=>{const v=$('prefs').returnValue;if(v==='backup'||v==='settings')return enterStudy(v);if(v!=='save')return;
  display1600.save({mode:$('appearance').value,quiet:$('quiet').checked})
  engine.practiceEffects({sound:$('sounds').checked,confetti:$('celebrate').checked})
- d.minutes=parseInt($('duration').value);d.deviceMode=modeMap[$('focus').value];engine.profile.target=+$('goal').value;engine.persistProfile();st.save();render()}
+ if(d.weekMinutes&&d.minutes!==parseInt($('duration').value))delete d.weekMinutes[st.day()];d.minutes=parseInt($('duration').value);d.deviceMode=modeMap[$('focus').value];engine.profile.target=+$('goal').value;engine.persistProfile();st.save();render()}
 matchMedia('(max-width:700px)').onchange=()=>{if(st)render()}
 
 function openScore(){

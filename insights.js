@@ -26,7 +26,7 @@ function insightData(engine){
 function stages25(engine,rows){
  const evidence=engine.curriculumEvidence();
  const practiced=evidence.filter(x=>x.attempts>0),sufficient=practiced.filter(x=>x.distinct>=3),strong=sufficient.filter(x=>x.label==='Check retention');
- const retained=strong.filter(x=>rows.filter(r=>r.code===x.id).slice(-8).some(({r,ok})=>ok&&r.review===true&&r.hintsUsed===0&&r.date>=engine.day(-21)));
+ const retained=strong.filter(x=>rows.filter(r=>r.code===x.id).slice(-8).some(({r,ok})=>ok&&r.review===true&&r.hintsUsed===0&&!['Guess','Unsure'].includes(r.certainty)&&r.date>=engine.day(-21)));
  return [evidence,practiced,sufficient,strong,retained]
 }
 function insightFunnelData(engine,rows){return stages25(engine,rows).map(a=>a.length)}

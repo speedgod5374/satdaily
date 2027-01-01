@@ -462,3 +462,17 @@ for(const [data,exp,expected] of [[[1,7,9,7,1],false,[-2,8,1]],[[2,3,4.5,6.75,10
 }
 assert.equal(st.items.filter(q=>q.id.startsWith('fresh-lab-')).length,7)
 console.log('Academy fits and follow-up coverage passed')
+
+{
+ const env={...ctx,window:{addEventListener(){}},localStorage:{getItem:k=>k==='satnb'?JSON.stringify({scores:[{m:650,r:650,d:'2026-01-01',domains:['Standard English Conventions']}] }):null,setItem(){}}}
+ vm.runInNewContext(src,env)
+ const s=env.window.study
+ s.data.weekMinutes={[s.day(1)]:45}
+ assert.equal(s.weeklyPlan().length,7)
+ assert.equal(s.weeklyPlan()[1].minutes,45)
+ const q=s.items.find(x=>x.academic)
+ const rec=s.record(q,q.a[0],42,'Practice',null,0,'Guess')
+ assert.equal(rec.due,s.day(1))
+ assert.equal(rec.certainty,'Guess')
+ console.log('Weekly plan and confidence scheduling passed')
+}

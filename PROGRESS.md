@@ -1,3 +1,7 @@
+## Phase 3 — Local planning and retention
+
+Seven-day adaptive plan with date-specific durations, manual Bluebook domain priorities, recorded score milestones, linked notebook tools and optional confidence on untimed practice. Older logs need no confidence field. Plans are forecasts and depend on unseen inventory. Only the latest report influences recommendations. No account, remote storage or device sync. Tested planner and confidence in the VM and checked report persistence and responsive views in Chromium at 375 and 1300 px.
+
 # SAT Daily
 
 ## Phase 2.5 · Private review
