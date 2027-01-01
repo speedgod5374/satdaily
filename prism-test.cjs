@@ -162,10 +162,10 @@ console.log('SAT-only navigation, session archiving, preserved records and reloa
 // Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
 const cr=l.curriculumReport()
 assert.equal(Object.keys(l.curriculum).length,30)
-assert.equal(cr.fixed,875)
+assert.equal(cr.fixed,887)
 assert.equal(cr.covered,30)
 assert.equal(cr.issues.length,0)
-assert.equal(cr.unreviewed,875)
+assert.equal(cr.unreviewed,887)
 assert.equal(cr.verified,0)
 assert(cr.coverage.P3.fixed>0)
 assert(cr.coverage.P6.fixed>0)
@@ -301,7 +301,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
   for(let i=1;i<bits.length;i+=2){lib.module.exports.renderToString(bits[i],{throwOnError:true});formulas++}
  }
  const fresh=st.items.filter(q=>q.id.startsWith('fresh-'))
- assert.equal(fresh.length,747)
+ assert.equal(fresh.length,759)
  for(const q of fresh){
   assert(q.skill&&q.a.length===4&&q.hints.length&&q.academic.source==='original')
   ;[q.p,q.e,...q.a,...q.hints].forEach(inspect)
@@ -330,13 +330,13 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  }
  let s=load()
  assert.equal(s.problemSets().length,12)
- assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[16,16,32])
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[22,22,44])
  for(const q of s.challenges()[2].candidates){
   assert.equal(q.academic.difficulty,5)
   assert(q.e.length>80&&q.hints[0])
  }
  s.expose(s.challenges()[0].candidates[0]);s=load()
- assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[15,16,31])
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[21,22,43])
  for(const t of s.problemSets())assert(t.n>=5)
  const skipped=s.problemSets()[0].candidates[0]
  s.expose(skipped);s=load()
@@ -428,8 +428,8 @@ console.log('Chart disclosure removal and learning reveal styles passed')
 // Audit fixed SAT items only. Archived courses are outside the SAT taxonomy.
 {
  const bank=st.items.filter(q=>q.academic)
- assert.equal(new Set(bank.map(q=>q.p.trim())).size,875)
- assert.equal(new Set(bank.map(q=>q.id)).size,875)
+ assert.equal(new Set(bank.map(q=>q.p.trim())).size,887)
+ assert.equal(new Set(bank.map(q=>q.id)).size,887)
  for(const q of bank){
   assert.equal(new Set(q.a.map(x=>x.trim())).size,4,q.id)
   assert(q.e.trim()&&q.a.every(x=>x.trim())&&q.academic.code)
@@ -454,7 +454,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  s.record(a,a.a[2],60,'Practice')
  assert.equal(s.mistakes()[0].wins,0)
  assert.equal(s.mistakes()[0].misses.length,2)
- console.log('875 unique items, notebook classification, reload and recovery passed')
+ console.log('887 unique items, notebook classification, reload and recovery passed')
 }
 for(const [data,exp,expected] of [[[1,7,9,7,1],false,[-2,8,1]],[[2,3,4.5,6.75,10.125],true,[2,1.5]],[[16,8,4,2,1],true,[16,.5]]]){
  const result=st.fitLab(data,exp)
@@ -475,4 +475,24 @@ console.log('Academy fits and follow-up coverage passed')
  assert.equal(rec.due,s.day(1))
  assert.equal(rec.certainty,'Guess')
  console.log('Weekly plan and confidence scheduling passed')
+}
+{
+ const env={...ctx,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}}}
+ vm.runInNewContext(src,env)
+ const s=env.window.study
+ for(const rw of [true,false]){
+  const pool=s.items.filter(q=>q.academic&&s.reading(s.library[q.l])===rw&&(!rw||q.p.split(/\s+/).length>=25))
+  const n=rw?27:22,first=pool.slice(0,n),reserve=pool.slice(n,n*2)
+  s.data.modules=[reserve]
+  const route=i=>s.routeModule(first.map(q=>({q,answer:q.a[i]})),reserve)
+  const high=route(0),low=route(1)
+  const score=a=>a.reduce((v,q)=>v+s.instructionalDifficulty(q),0)
+  assert(score(high)>score(low))
+  for(const next of [low,high]){
+   assert.equal(new Set([...first,...next].map(q=>q.p)).size,2*n)
+   assert(next.every(q=>s.reading(s.library[q.l])===rw))
+  }
+  assert.equal(s.pace4([{...first[0],ok:false,seconds:180,answer:'a'}],rw).missed,1)
+ }
+ console.log('Adaptive routes and pacing passed')
 }

@@ -1,3 +1,9 @@
+## Phase 4 — Adaptive practice exams and review
+
+Each section routes independently after module one. 75% correct targets more level 4–5 items. This is an instructional heuristic, not official routing or score calibration. The reserved unseen form is the fallback for depleted pools. Session reports compare answered times to section budgets and link to the notebook. Mini-lessons use item rules, prior successes or lesson examples. Repeated reasons come only from self-reports. Progress shows 28-day activity, section results and recurring misses. Added 12 original challenges, now 44 of 887 fixed items. No storage migration or cloud service.
+
+Verified both route levels, original bank regression suite and simulated four modules including reload at 375 and 1300 px with 98 distinct prompts. No independent editorial review of the entire bank.
+
 ## Phase 3 — Local planning and retention
 
 Seven-day adaptive plan with date-specific durations, manual Bluebook domain priorities, recorded score milestones, linked notebook tools and optional confidence on untimed practice. Older logs need no confidence field. Plans are forecasts and depend on unseen inventory. Only the latest report influences recommendations. No account, remote storage or device sync. Tested planner and confidence in the VM and checked report persistence and responsive views in Chromium at 375 and 1300 px.

@@ -164,7 +164,7 @@ function training(){
  const art=['<path d="M0 0 Q50 138 100 0 M0 86L100 53"/>','<circle cx="50" cy="45" r="32"/><path d="M50 45L68 26M45 5H55M50 5V13"/>','<path d="M8 20Q30 13 50 25Q70 13 92 20V69Q70 62 50 74Q30 62 8 69ZM50 25V74M18 33L39 36M18 44L39 47M61 36L82 33M61 47L82 44"/>','<path d="M10 25H28C48 25 52 64 72 64H90M10 64H28C48 64 52 25 72 25H90M78 13L90 25L78 37M78 52L90 64L78 76"/>']
  return header('Training')+'<div class="hub25">'+modes.map((name,i)=>`<button onclick="enterStudy('training',${i})"><svg viewBox="0 0 100 90" aria-hidden="true">${art[i]}</svg><strong>${name}</strong><span>${info[i]}</span></button>`).join('')+'</div>'
 }
-function tests(){return header('Tests')+`<div class="columns"><section class="card"><h2>Assessments</h2>${d.modules||st.pending?row('Resume test or session','','resume'):''}${row('Diagnostic','','diag',0,'practice')}${row('Timed sets','','timed',0,'clock')}${row('Full practice test','','full',0,'tests')}</section><section class="card"><h2>Bluebook</h2><button class="textbtn" onclick="reviewScore()">Review results</button>${row('Record score','','score',0,'progress')}${row('Test history','','history',0,'plan')}<a class="textbtn" href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener">Open Bluebook ↗</a></section></div>`}
+function tests(){return header('Tests')+`<div class="columns"><section class="card"><h2>Assessments</h2>${d.modules||st.pending?row('Resume test or session','','resume'):''}${row('Diagnostic','','diag',0,'practice')}${row('Timed sets','','timed',0,'clock')}${row('Adaptive practice test','','full',0,'tests')}</section><section class="card"><h2>Bluebook</h2><button class="textbtn" onclick="reviewScore()">Review results</button>${row('Record score','','score',0,'progress')}${row('Test history','','history',0,'plan')}<a class="textbtn" href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener">Open Bluebook ↗</a></section></div>`}
 function more(){return header('More')+'<section class="card">'+nav.map(([key,title])=>`<button class="subject-link" onclick="go('${key}')">${shape(key)}<h3>${title}</h3>${icon('chevron')}</button>`).join('')+'</section>'}
 function practice(){
  const sets=st.problemSets()
@@ -177,7 +177,7 @@ function practice(){
 function library(){const pool=st.ls(0);return header('Learning Library','')+'<div class="columns">'+[true,false].map(rw=>'<section class="card"><h2>'+(rw?'Reading & Writing':'Math')+'</h2>'+pool.filter(l=>profiles.find(x=>x.l.id===l.id)?.rw===rw).map(l=>row(l.name,(d.done[l.id]?'Completed · ':'')+l.u,'lesson',l.id,rw?'rw':'math')).join('')+'</section>').join('')+'</div>'}
 function render(){
  sync();$('view').innerHTML=({home,plan,practice,progress,library,training,tests,more}[current])()
- if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('beforebegin','<section class="card">'+row('Session Reports','','reports',0,'progress')+row('Mistake Notebook','','notebook',0,'bookmark')+'</section>')
+ if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('beforebegin','<div class="columns roadGrid">'+readiness4()+'<section class="card">'+row('Session Reports','','reports',0,'progress')+row('Mistake Notebook','','notebook',0,'bookmark')+'</section></div>')
  if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend','<div class="columns roadGrid">'+roadCard()+retentionCard()+'</div>'+insightCards());
  if(current==='progress')$('view').insertAdjacentHTML('beforeend','<div class="desk analytics-grid"><div class="activity-pair">'+weekly()+heatmap()+'</div>'+scoreTrend()+'</div>'+note());
  if(current==='progress')$('view').querySelector('.stack:last-child').insertAdjacentHTML('afterbegin','<section class="card"><h2>Skill Mastery</h2>'+profiles.slice(0,3).map(x=>row(x.name,x.label==='Insufficient evidence'?x.label:x.label+' · '+x.confidence+' evidence','lesson',x.l.id,x.rw?'rw':'math')).join('')+'<button class="textbtn" onclick="enterStudy(\'mastery\')">Full skill and score report</button></section>')
@@ -277,3 +277,23 @@ $('quickSearch').onclick=showSearch
 $('searchQuery').oninput=searchDashboard
 $('searchQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('searchResults').querySelector('button')?.click()}}
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.body.classList.contains('studying')){e.preventDefault();showSearch()}})
+
+function readiness4(){
+ const rows=st.events(0).filter(q=>q.date>=st.day(-27))
+ const days=new Set(rows.map(q=>q.date)).size
+ const missed=new Map()
+ for(const q of rows)if(q.academic){
+  const k=q.academic.skill
+  if(!q.ok)missed.set(k,(missed.get(k)||0)+1)
+  else if(!q.hintsUsed&&q.certainty!=='Guess'&&q.certainty!=='Unsure')missed.delete(k)
+ }
+ const gaps=[...missed].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3)
+ return '<section class="card road3"><h2>Exam Readiness</h2><p>'+days+' of the last 28 days active</p>'+
+ [true,false].map(rw=>{
+  const name=rw?'Reading & Writing':'Math'
+  const section=rows.filter(q=>st.reading(st.library[q.l])===rw)
+  const pace=st.pace4(section,rw)
+  return '<p><strong>'+name+'</strong> · '+(section.length?section.filter(q=>q.ok).length+'/'+section.length+' correct':'No recent attempts')+(pace.n?' · '+pace.mean+' s per answer':'')+'</p>'
+ }).join('')+
+ (gaps.length?'<h3>Repeated misses</h3>'+gaps.map(([name,n])=>'<p>'+safe(name)+' × '+n+'</p>').join('')+'<button class="textbtn" onclick="enterStudy(\'notebook\')">Mistake Notebook</button>':'')+'</section>'
+}
