@@ -1,5 +1,5 @@
 const vm=require('vm'),fs=require('fs'),html=fs.readFileSync('study.html','utf8')
-let src=fs.readFileSync('practice-bank.js','utf8')+'\n'+html.slice(html.indexOf('const Q='),html.indexOf('Object.defineProperty(window,\'handlers')).replace('return {heroDaily','return {items,make,record,evidence,layout,selectDaily,satAnswer')
+let src=fs.readFileSync('practice-bank.js','utf8')+'\n'+fs.readFileSync('depth.js','utf8')+'\n'+html.slice(html.indexOf('const Q='),html.indexOf('Object.defineProperty(window,\'handlers')).replace('return {heroDaily','return {items,make,record,evidence,layout,selectDaily,satAnswer')
 let ctx={clearInterval,window:{addEventListener(){}},document:{addEventListener(){}},localStorage:{getItem(k){if(k==='satnb')return JSON.stringify({scores:[{m:640,r:600}],studyFocus:['Conventions','Math pacing']})},setItem(){}},matchMedia:()=>({matches:false}),console}
 vm.runInNewContext(src,ctx)
 let st=ctx.window.study
@@ -162,10 +162,10 @@ console.log('SAT-only navigation, session archiving, preserved records and reloa
 // Curriculum v2: canonical taxonomy, acyclic prerequisites, coverage and stable history.
 const cr=l.curriculumReport()
 assert.equal(Object.keys(l.curriculum).length,30)
-assert.equal(cr.fixed,887)
+assert.equal(cr.fixed,1287)
 assert.equal(cr.covered,30)
 assert.equal(cr.issues.length,0)
-assert.equal(cr.unreviewed,887)
+assert.equal(cr.unreviewed,1287)
 assert.equal(cr.verified,0)
 assert(cr.coverage.P3.fixed>0)
 assert(cr.coverage.P6.fixed>0)
@@ -301,13 +301,72 @@ console.log('Chart disclosure removal and learning reveal styles passed')
   for(let i=1;i<bits.length;i+=2){lib.module.exports.renderToString(bits[i],{throwOnError:true});formulas++}
  }
  const fresh=st.items.filter(q=>q.id.startsWith('fresh-'))
- assert.equal(fresh.length,759)
+ assert.equal(fresh.length,1159)
  for(const q of fresh){
   assert(q.skill&&q.a.length===4&&q.hints.length&&q.academic.source==='original')
   ;[q.p,q.e,...q.a,...q.hints].forEach(inspect)
  }
  assert.equal(Object.keys(ctx.window.satGuides).length,st.ls(0).length)
  for(const g of Object.values(ctx.window.satGuides))Object.values(g).forEach(inspect)
+ const ws={window:{}}
+ vm.runInNewContext(fs.readFileSync('workshop.js','utf8'),ws)
+ const lessons=ws.window.workshops
+ assert.equal(Object.keys(lessons).length,27)
+ for(const l of st.ls(0)){
+  const w=lessons[l.id]
+  assert.equal(w.steps.length,2)
+  for(const step of w.steps)assert.equal(new Set(step.slice(1,4)).size,3)
+  ;[w.title,w.setup,w.take,...w.steps.flat()].forEach(inspect)
+ }
+ assert.equal(ws.window.routes6.length,6)
+ ws.window.routes6.forEach(row=>row.slice(0,6).forEach(inspect))
+ const batch=fresh.filter(q=>q.id.startsWith('fresh-studio-'))
+ assert.equal(batch.length,400)
+ assert.equal(new Set(batch.map(q=>q.academic.code)).size,30)
+ assert.equal(batch.filter(q=>q.numeric).length,150)
+ assert.equal(batch.filter(q=>st.reading(st.library[q.l])).length,124)
+ const decimalKeys={selection:[42/150,2*2*3/30,4/8,6/15,19/100,26/100],scale:[Math.sqrt(54/24),9/20,112.5/90,Math.cbrt(125/64)-1,165/100,1/20],signed:[86/5,-12/8,-5/4,-27/720,5/2,1/5]}
+ let algebraic=0
+ for(const q of batch){
+  const [, ,name,n]=q.id.split('-'),i=+n,u=i+2,v=[3,5,6,7,8,9,11,10,12][i]
+  if(q.numeric)assert.equal(st.numericAnswer(q.a[0]),q.a[0],q.id)
+  if(st.reading(st.library[q.l])||q.academic.code==='P6')continue
+  const satisfy={
+   fixed:a=>u*(-v)-a+v===(u+2)*(-v)-(3*u+v),
+   intercepts:a=>u*v/a+u/(a/u)===1,
+   rebase:a=>a-(v+4)*u===100+v*10-4*u,
+   coincident:a=>a>0&&a*a-u*u-1===2*u,
+   target:a=>a===2*(3*u+2*v)+2*u-5*v,
+   lattice:a=>a===Array.from({length:u+1},(_,x)=>Array.from({length:2*u+v+3},(_,y)=>+(2*x+v<y&&y<=x+u+v+2)).reduce((a,b)=>a+b)).reduce((a,b)=>a+b),
+   identity6:a=>(1+v)**2-(1-u)**2===2*(u+v)+a,
+   reciprocal:a=>a+2*u===(u+v)**2,
+   touch:a=>(2*v+2*u)**2===4*(u*v-a),
+   rootgap:a=>(2*u)**2===(2*(u+v))**2-4*a,
+   extraneous:a=>a>=0&&Math.sqrt(u*a+v*v+u*v)===a,
+   shifted:a=>(a-(v+u))*8===15*((9*v+u)-(v+u)),
+   decay:a=>a-v===16*u*(1/16)**.75,
+   unit:a=>a*150===(30*u)*(30*v),
+   roundtrip:a=>a*(v+v/2+v)===200*u*v,
+   recovery:a=>92*a===100*(a-8*(2*u+v)),
+   share:a=>5*(40*u+a)===3*(100*u+a),
+   weighted:a=>a*(3*u-2)+2*(v+9+3*u-2)===3*u*(v+9),
+   residual:a=>u*v+2*v-(u*a+3*v)===-v,
+   conditional:a=>Math.abs(a-100*(5*u-(u+1))/(10*u-6*u))<.0051,
+   margin:a=>a/(10*v)-u===40+u,
+   diagonal:a=>a/2===v*(2*u)**2,
+   cylinder:a=>a===2*u*(v+u)+2*u*u-(2*u*v+2*u*u),
+   similar:a=>(a+(u+v)**2-u*u)*u*u===a*(u+v)**2,
+   altitude:a=>a>0&&a*a===u*u*v*v,
+   trig:a=>Math.abs(a/(u*v)-(u/v+v/u))<1e-9,
+   chord:a=>v*v+u*u-a===9+v*v,
+   sector6:a=>a*(2*u)===2*(2*u*v)
+  }[name]||((a)=>a===decimalKeys[name][i])
+  q.a.forEach((value,j)=>assert.equal(satisfy(Number(value.replaceAll('$',''))),j===0,q.id+' '+value))
+  algebraic++
+ }
+ assert.equal(algebraic,270)
+ for(const [s,key] of [['−3/80','-0.0375'],['0/9','0'],['.500','0.5'],['17/0',null],['',''],['-',''],['1,5','1.5'],['1/2/3',''],['1+2','']])assert.equal(st.numericAnswer(s),key||null)
+ console.log('Checked 270 new numeric keys and alternatives, typed formats, 27 lessons and 6 calculator decisions')
  console.log(fresh.length,'new items and',formulas,'KaTeX expressions checked')
 }
 
@@ -330,13 +389,13 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  }
  let s=load()
  assert.equal(s.problemSets().length,12)
- assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[22,22,44])
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[112,51,163])
  for(const q of s.challenges()[2].candidates){
   assert.equal(q.academic.difficulty,5)
   assert(q.e.length>80&&q.hints[0])
  }
  s.expose(s.challenges()[0].candidates[0]);s=load()
- assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[21,22,43])
+ assert.deepEqual(Array.from(s.challenges(),t=>t.candidates.length),[111,51,162])
  for(const t of s.problemSets())assert(t.n>=5)
  const skipped=s.problemSets()[0].candidates[0]
  s.expose(skipped);s=load()
@@ -376,7 +435,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  ctx.window.extendSAT((id,code,l,s,level,p,answers,why,hint,rule,family)=>{
   if(!/^[AMPG]/.test(code))return
   const i=+id.split('-').pop(),n=i+3,a=i%5+2
-  if(family===id)return
+  if(family===id||id.startsWith('studio-'))return
   if(family==='rational-exclusion'){assert.equal(answers[0],'There are no real solutions.');tested++;return}
   const number=x=>Number(x.replaceAll('$','').replaceAll('\\pi','').replace(/\\frac\{(\d+)\}\{(\d+)\}/,(_,x,y)=>String(x/y)))
   const works=x=>({
@@ -428,8 +487,8 @@ console.log('Chart disclosure removal and learning reveal styles passed')
 // Audit fixed SAT items only. Archived courses are outside the SAT taxonomy.
 {
  const bank=st.items.filter(q=>q.academic)
- assert.equal(new Set(bank.map(q=>q.p.trim())).size,887)
- assert.equal(new Set(bank.map(q=>q.id)).size,887)
+ assert.equal(new Set(bank.map(q=>q.p.trim())).size,1287)
+ assert.equal(new Set(bank.map(q=>q.id)).size,1287)
  for(const q of bank){
   assert.equal(new Set(q.a.map(x=>x.trim())).size,4,q.id)
   assert(q.e.trim()&&q.a.every(x=>x.trim())&&q.academic.code)
@@ -454,7 +513,7 @@ console.log('Chart disclosure removal and learning reveal styles passed')
  s.record(a,a.a[2],60,'Practice')
  assert.equal(s.mistakes()[0].wins,0)
  assert.equal(s.mistakes()[0].misses.length,2)
- console.log('887 unique items, notebook classification, reload and recovery passed')
+ console.log('1287 unique items, notebook classification, reload and recovery passed')
 }
 for(const [data,exp,expected] of [[[1,7,9,7,1],false,[-2,8,1]],[[2,3,4.5,6.75,10.125],true,[2,1.5]],[[16,8,4,2,1],true,[16,.5]]]){
  const result=st.fitLab(data,exp)
@@ -516,4 +575,30 @@ console.log('Academy fits and follow-up coverage passed')
  assert.equal(s.weeklyPlan()[0].minutes,45)
  assert.equal(s.schedule5(s.day(1)),'rest')
  console.log('Weekly recurrence, test spacing, rest days, exam day and overrides passed')
+}
+// No learner history. Check complete forms before either branch is selected.
+{
+ const env={...ctx,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}}}
+ vm.runInNewContext(src,env)
+ const s=env.window.study
+ assert.equal(s.packs6().length,8)
+ for(const pack of s.packs6())assert(pack.pool.length>=5)
+ for(const rw of [true,false]){
+  const n=rw?27:22,form=s.form6(rw),first=form.slice(0,n),reserve=form.slice(n)
+  assert.equal(form.length,2*n)
+  s.data.modules=[reserve]
+  const route=choice=>s.routeModule(first.map(q=>({q,answer:q.a[choice]})),reserve)
+  const high=route(0),low=route(1)
+  for(const section of [first,reserve,high,low]){
+   assert.equal(section.filter(q=>q.numeric).length,rw?0:6)
+   assert.equal(new Set(section.map(q=>q.academic.domain)).size,4)
+   assert.equal(new Set(section.map(q=>q.id)).size,n)
+   if(rw)assert(section.every(q=>q.p.split(/\s+/).length>=25))
+  }
+  for(const second of [reserve,high,low])assert.equal(new Set([...first,...second].map(q=>q.p)).size,2*n)
+  const difficulty=mod=>mod.reduce((a,q)=>a+s.instructionalDifficulty(q),0)
+  assert(difficulty(high)>difficulty(low))
+  delete s.data.modules
+ }
+ console.log('Fresh full-length forms, domain coverage, response formats and both routes passed')
 }

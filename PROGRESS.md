@@ -1,3 +1,26 @@
+## Phase 6 — Guided practice, response entry and skill reports
+
+This release adds 400 original SAT-style items to the 887 fixed prompts. The resulting 1,287 are distinct by prompt and ID. The supplement in depth.js spans the 30 mapped skills, with 276 Math and 124 Reading & Writing items. It has 139 independently written items plus 261 parameterized items in 29 families. The 150 typed Math items accept signed integers, terminating decimals and equivalent simple fractions. The interface includes sign and fraction keys, draft saving, and an answer format filter. The generator pool remains separate. Eight short sets join the existing twelve problem sets. The challenge pool now includes 163 questions.
+
+Exposure filtering keeps answered, seen and reserved work out of fresh sets. Selection favors different families and de-emphasizes recent ones. Similar methods can recur as pools thin. A fresh full test aims for six entered answers per Math module, includes all four domains in each module, and groups related reading skills. Each subject routes once to an easier or harder second module. The local threshold is still 75%. Counts by type can vary with availability. Modules stay fixed after they start. Review shows answered, unanswered and flagged questions. Results can be filtered, and flags persist with timed attempts. Results are raw practice evidence. There is no scaled score model or claim of official calibration.
+
+Learn now groups 27 lessons into 8 domains. workshop.js adds 54 guided decisions, changed conditions, feedback, three interactive plots and six cases comparing algebra and Desmos. A daily lesson can return to its active plan. Guided decisions and tool selection are saved separately from the scored attempt log. New optional studio6 and methods6 fields live alongside existing records in folio.v1. No account or server storage. Offline shell revision 60 includes the new code and styles. A previous offline installation may need to reconnect and close older tabs for the update to activate.
+
+Progress has Overview, Skills, Pacing and Scores. Weekly accuracy uses consecutive seven-day blocks, with gaps left empty. Skills supports section and period filters, recent versus previous unaided counts once there are at least six attempts, a linked lesson, and unseen practice. Pacing compares accuracy by time and self-rated confidence, with notebook links for slow and confident misses. It excludes skips and zero-second observations from timing. The separate all-time charts retain their original scope.
+
+### Validation and limits
+
+Run `node prism-test.cjs`. Coverage includes the bank audit, substitutions for 270 new numerical Math items and alternatives, KaTeX rendering, workshop schemas, section forms and routes, 30 simulated study days with 300 distinct prompts, reloads, and existing migration checks. Chromium smoke tests used temporary profiles at 320, 375, 768 and 1300 CSS pixels, including offline reload, typing and restoring a fraction, lesson navigation, daily resume, progress filters and training. The 375 and 1300 passes visited all 27 lessons. Two full 98-item exam runs at 390 and 1280 pixels exercised opposite module routes, flagging, question navigation, results filters and reloading the log.
+
+Remaining work includes independent editorial and difficulty review, broader long-term field testing, and physical Safari and VoiceOver checks. Question metadata retains its unreviewed status. Typed entry supports exact equivalents for this bank, with no attempt to simulate every Bluebook rounding convention. External calculators require a connection.
+
+### References used for design
+
+- [College Board Math overview](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/overview) and [student-produced responses](https://satsuite.collegeboard.org/sat/whats-on-the-test/math/student-produced)
+- [College Board Reading and Writing overview](https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing) and [question bank filters](https://satsuite.collegeboard.org/practice/student-question-bank)
+- [IES practice guide on worked examples and retrieval](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf)
+- [Desmos regression guidance](https://help.desmos.com/hc/en-us/articles/4406972958733-Regressions)
+
 ## Phase 5 — Schedule and offline access
 
 Study preferences now include an optional exam date, recurring weekday durations, rest and fortnightly mock suggestions. Rest days supersede recurring mocks. Exam week suppresses automatic mock suggestions. Explicit per-date overrides take precedence except on exam day or an active session. Progress compares two rolling weeks of local attempts and any two recorded tests. Export or restore JSON for manual transfer. Restore replaces existing records after confirmation. No login or cloud sync.
