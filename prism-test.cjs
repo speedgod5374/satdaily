@@ -496,3 +496,24 @@ console.log('Academy fits and follow-up coverage passed')
  }
  console.log('Adaptive routes and pacing passed')
 }
+{
+ const env={...ctx,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}}}
+ vm.runInNewContext(src,env)
+ const s=env.window.study,d=s.data
+ d.weekly5=Array(7).fill(30)
+ d.weekly5[new Date(s.day()+'T12:00:00').getDay()]=0
+ d.mockDay=new Date(s.day(1)+'T12:00:00').getDay()
+ d.mockAnchor=s.day(1)
+ assert.equal(s.schedule5(s.day()),'rest')
+ assert.equal(s.weeklyPlan()[1].kind,'mock')
+ assert.equal(s.weeklyPlan()[2].minutes,30)
+ assert.equal(s.schedule5(s.day(8)),'study')
+ assert.equal(s.schedule5(s.day(15)),'mock')
+ d.examDate=s.day(17)
+ assert.equal(s.schedule5(s.day(15)),'study')
+ assert.equal(s.schedule5(d.examDate),'exam')
+ d.weekMinutes={[s.day()]:45,[s.day(1)]:0}
+ assert.equal(s.weeklyPlan()[0].minutes,45)
+ assert.equal(s.schedule5(s.day(1)),'rest')
+ console.log('Weekly recurrence, test spacing, rest days, exam day and overrides passed')
+}

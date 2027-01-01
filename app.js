@@ -49,7 +49,7 @@ function sectionChart(){const q=state.score;return '<section class="card"><div c
 function activityCard(){return '<section class="card activity-card"><div class="card-head"><h2>Practice activity</h2><button class="textbtn" onclick="go(\'progress\')">Details</button></div><div class="metrics"><div class="metric"><small>Questions</small><b>'+state.done+'</b></div><div class="metric"><small>Accuracy</small><b>'+(state.done?Math.round(state.correct/state.done*100)+'%':'—')+'</b></div></div>'+accuracyChart()+'<small class="section-gap" style="display:block">SAT practice recorded on this device.</small></section>'}
 function home(){
  return header("Today")+`<div class="desk dashboard-grid">
- <div class="study-column">${dashboardPlan()}${pathsCard()}</div>
+ <div class="study-column">${countdown5()}${dashboardPlan()}${pathsCard()}</div>
  <div class="score-column">${scoreCard()}${scoreTrend()}${dashboardMetrics()}</div>
  <div class="activity-pair">${weekly()}${heatmap()}</div></div>`+note()
 }
@@ -108,22 +108,14 @@ function scheduleCard(){
  return `<section class="card schedule-card"><div class="card-head"><h2>Today’s Plan</h2><button class="textbtn" onclick="openPrefs()">Adjust</button></div><p class="reason3">${safe(p.why)}</p>${row(focus.l.name,p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',(p.slots.length-p.review)+' questions selected by skill and difficulty','daily',0,'math')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due today','review')}</section>`
 }
 function pathsCard(){return '<section class="card paths-card"><div class="card-head"><h2>Continue Learning</h2><button class="textbtn" onclick="go(\'library\')">All Lessons</button></div>'+st.plan(0).slice(0,2).map(l=>row(l.name,l.u,'lesson',l.id,profiles.find(x=>x.l.id===l.id)?.rw?'rw':'math')).join('')+'</section>'}
-function weekCard(){
- const days=st.weeklyPlan()
- return `<section class="card week3"><h2>Next Seven Days</h2>${days.map(({date,minutes,focus:x,n,review,rw},i)=>{
- const locked=!i&&(d.daily||completed)
- const title=locked&&completed?'Session complete':n?x.l.name:'No unseen questions'
- return `<div class="slot3"><time datetime="${date}">${i?new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'}):'Today'}</time><button class="textbtn" onclick="enterStudy('lesson',${x.l.id})" ${!n||completed&&!i?'disabled':''}>${safe(title)}</button><select aria-label="Minutes for ${date}" onchange="setMinutes('${date}',this.value)" ${locked?'disabled':''}>${[10,20,30,45].map(m=>'<option value="'+m+'" '+(m===minutes?'selected':'')+'>'+m+' min</option>').join('')}</select></div>`
- }).join('')}<p>Upcoming lessons adjust after practice. Tap a lesson to study early.</p></section>`
-}
 function setMinutes(date,v){
  const times=d.weekMinutes??={}
  for(const key of Object.keys(times))if(key<st.day())delete times[key]
- times[date]=+v;st.save();render()
+ if(+v===-1)delete times[date];else times[date]=+v;st.save();render()
 }
 function plan(){
  const x=focus
- return header('Study Plan')+`<div class="columns"><div class="stack">${sessionCard()}${weekCard()}</div><div class="stack">${scheduleCard()}<section class="card"><h2>Skill Priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}</section>${retentionCard()}</div></div>`
+ return header('Study Plan')+`<div class="columns"><div class="stack">${countdown5()}${special5()||sessionCard()}${weekCard()}</div><div class="stack">${special5()?'':scheduleCard()}<section class="card"><h2>Skill Priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}</section>${retentionCard()}</div></div>`
 }
 function retentionCard(){
  const due=st.queue(0),held=profiles.filter(x=>x.label==='Holding up')
@@ -180,12 +172,19 @@ function practice(){
 function library(){const pool=st.ls(0);return header('Learning Library','')+'<div class="columns">'+[true,false].map(rw=>'<section class="card"><h2>'+(rw?'Reading & Writing':'Math')+'</h2>'+pool.filter(l=>profiles.find(x=>x.l.id===l.id)?.rw===rw).map(l=>row(l.name,(d.done[l.id]?'Completed · ':'')+l.u,'lesson',l.id,rw?'rw':'math')).join('')+'</section>').join('')+'</div>'}
 function render(){
  sync();$('view').innerHTML=({home,plan,practice,progress,library,training,tests,more}[current])()
- if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('beforebegin','<div class="columns roadGrid">'+readiness4()+'<section class="card">'+row('Session Reports','','reports',0,'progress')+row('Mistake Notebook','','notebook',0,'bookmark')+'</section></div>')
- if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend','<div class="columns roadGrid">'+roadCard()+retentionCard()+'</div>'+insightCards());
+ if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('beforebegin','<div class="columns roadGrid">'+weekly5()+'<section class="card">'+row('Session Reports','','reports',0,'progress')+row('Mistake Notebook','','notebook',0,'bookmark')+'</section></div>')
+ if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend','<div class="columns roadGrid">'+roadCard()+retentionCard()+readiness4()+compare5()+'</div>'+insightCards());
+ if(current==='progress'&&$('cmp0')){$('cmp0').value=state.history.length-2;$('cmp1').value=state.history.length-1;compareScores5()}
  if(current==='progress')$('view').insertAdjacentHTML('beforeend','<div class="desk analytics-grid"><div class="activity-pair">'+weekly()+heatmap()+'</div>'+scoreTrend()+'</div>'+note());
  if(current==='progress')$('view').querySelector('.stack:last-child').insertAdjacentHTML('afterbegin','<section class="card"><h2>Skill Mastery</h2>'+profiles.slice(0,3).map(x=>row(x.name,x.label==='Insufficient evidence'?x.label:x.label+' · '+x.confidence+' evidence','lesson',x.l.id,x.rw?'rw':'math')).join('')+'<button class="textbtn" onclick="enterStudy(\'mastery\')">Full skill and score report</button></section>')
 }
 function openPrefs(){
+ if(st){
+ $('exam5').value=d.examDate||''
+ weekdays5.forEach((_,i)=>$('day5'+i).value=d.weekly5?.[i]??-1)
+ $('mock5').value=d.mockDay??-1
+ offline5()
+ }
  if(!st)return
  const effects=engine.practiceEffects(),display=display1600.read()
  $('appearance').value=display.mode||'light';$('quiet').checked=!!display.quiet
@@ -193,11 +192,16 @@ function openPrefs(){
  $('duration').value=(d.minutes||20)+' minutes';$('focus').value=Object.keys(modeMap).find(k=>modeMap[k]===d.deviceMode)||'auto';if(!Array.from($('goal').options).some(x=>+x.value===state.goal))$('goal').add(new Option(state.goal,state.goal));$('goal').value=state.goal;$('prefs').returnValue='';$('prefs').showModal()
 }
 $('prefBtn').innerHTML=icon('sliders');$('prefBtn').onclick=openPrefs
-$('prefs').querySelector('form').insertAdjacentHTML('beforeend','<button class="textbtn" value="backup">Export or restore progress</button><button class="textbtn" value="settings">More settings</button>')
+$('prefs').querySelector('form').insertAdjacentHTML('beforeend','<button class="textbtn" value="backup">Export or restore progress</button><div class="install5"><strong id="offline5"></strong><p>On iPhone, open Safari’s Share menu and choose Add to Home Screen. Open online once. External tools need internet.</p><p>Export before switching browsers or devices. Restore replaces local progress.</p></div>')
 $('prefs').onclose=()=>{const v=$('prefs').returnValue;if(v==='backup'||v==='settings')return enterStudy(v);if(v!=='save')return;
+ d.examDate=$('exam5').value
+ d.weekly5=weekdays5.map((_,i)=>+$('day5'+i).value)
+ const mock=+$('mock5').value
+ if(mock!==d.mockDay)d.mockAnchor=mock<0?null:st.day((mock-new Date(st.day()+'T12:00:00').getDay()+7)%7)
+ d.mockDay=mock
  display1600.save({mode:$('appearance').value,quiet:$('quiet').checked})
  engine.practiceEffects({sound:$('sounds').checked,confetti:$('celebrate').checked})
- if(d.weekMinutes&&d.minutes!==parseInt($('duration').value))delete d.weekMinutes[st.day()];d.minutes=parseInt($('duration').value);d.deviceMode=modeMap[$('focus').value];engine.profile.target=+$('goal').value;engine.persistProfile();st.save();render()}
+ if(d.weekMinutes&&(d.minutes||20)!==parseInt($('duration').value))delete d.weekMinutes[st.day()];d.minutes=parseInt($('duration').value);d.deviceMode=modeMap[$('focus').value];engine.profile.target=+$('goal').value;engine.persistProfile();st.save();render()}
 matchMedia('(max-width:700px)').onchange=()=>{if(st)render()}
 
 function openScore(){
@@ -233,6 +237,7 @@ function weekly(days=7){
 
 // Board dashboard views; all values derived from existing attempt and test history.
 function dashboardPlan(){
+ const special=special5();if(special)return special
  if(completed)return `<section class="card dashboard-plan"><div class="card-head"><h2>Today’s Results</h2><button class="textbtn" onclick="openPrefs()">Adjust ${icon('sliders')}</button></div><div class="session-result">${d.dailyDone.w} of ${d.dailyDone.n} correct</div><div class="plan-tiles">${row('Spaced Review','','review')}</div><button class="primary wide study-launch" onclick="enterStudy('daily')">Practice Again</button></section>`
  const p=planData,r=d.pausedDaily||(d.run?.mode==='Daily plan'?d.run:null)
  return `<section class="card dashboard-plan"><div class="card-head"><h2>Today’s Study Plan</h2><button class="textbtn" onclick="openPrefs()">Adjust ${icon('sliders')}</button></div><div class="plan-headline"><strong>${p.minutes}<small> min</small></strong><span class="status-chip">${r?'In progress':''}</span></div><div class="plan-mix" aria-label="${p.rw} Reading and Writing, ${p.slots.length-p.rw} Math questions"><i style="width:${p.rw/p.slots.length*100}%"></i><i></i></div><div class="plan-key"><span><i></i>Reading &amp; Writing · ${p.rw}</span><span><i></i>Math · ${p.slots.length-p.rw}</span></div><div class="plan-tiles">${row(focus.l.name,completed?'Recommended lesson':p.why,'lesson',focus.l.id,focus.rw?'rw':'math')}${row('Targeted practice',r?'Question '+(r.k+1)+' of '+r.set.length:(p.slots.length-p.review)+' questions','daily',0,'practice')}${row('Spaced review',p.review+' retention checks · '+st.queue(0).length+' due','review')}</div><button class="primary wide study-launch" onclick="enterStudy('daily')">${d.daily?'Resume Daily Plan':completed?'Practice again':'Start Daily Plan'}</button></section>`
@@ -299,4 +304,80 @@ function readiness4(){
   return '<p><strong>'+name+'</strong> · '+(section.length?section.filter(q=>q.ok).length+'/'+section.length+' correct':'No recent attempts')+(pace.n?' · '+pace.mean+' s per answer':'')+'</p>'
  }).join('')+
  (gaps.length?'<h3>Repeated misses</h3>'+gaps.map(([name,n])=>'<p>'+safe(name)+' × '+n+'</p>').join('')+'<button class="textbtn" onclick="enterStudy(\'notebook\')">Mistake Notebook</button>':'')+'</section>'
+}
+
+function countdown5(){
+ if(!d.examDate)return ''
+ const n=(Date.parse(d.examDate)-Date.parse(st.day()))/86400000
+ if(!Number.isFinite(n)||n<0)return ''
+ return '<button class="textbtn count5" onclick="openPrefs()">'+(n===0?'SAT today':n+' day'+(n===1?'':'s')+' until the SAT')+' · '+scoreDate({d:d.examDate})+'</button>'
+}
+function special5(){
+ if(d.daily||completed)return ''
+ const kind=st.schedule5(st.day())
+ if(kind==='study')return ''
+ const mock=kind==='mock',exam=kind==='exam'
+ const title=mock?'Practice Test':exam?'SAT Day':'Rest Day'
+ return '<section class="card today-card"><div class="card-head"><h2>'+title+'</h2><button class="textbtn" onclick="openPrefs()">Adjust</button></div>'+
+ (mock?'<p>98 questions · 134 minutes plus a break</p><button class="primary wide" onclick="go(\'tests\')">Open Tests</button>':'<button class="textbtn" onclick="go(\'practice\')">Optional practice</button>')+'</section>'
+}
+function weekCard(){
+ const days=st.weeklyPlan()
+ return '<section class="card week3"><div class="card-head"><h2>Next Seven Days</h2><button class="textbtn" onclick="openPrefs()">Schedule</button></div>'+days.map(({date,minutes,focus:x,n,review,rw,kind},i)=>{
+  const locked=!i&&(d.daily||completed)
+  const title=locked&&completed?'Session complete':kind==='exam'?'SAT day':kind==='mock'?'Practice test':kind==='rest'?'Rest day':n?x.l.name:'No unseen questions'
+  const options=[[0,'Rest'],[10,'10 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[134,'Test']]
+  return `<div class="slot3"><time datetime="${date}">${i?new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'}):'Today'}</time><button class="textbtn" onclick="${kind==='mock'?"go('tests')":"enterStudy('lesson',"+x?.l.id+")"}" ${(kind!=='mock'&&!n)||completed&&!i?'disabled':''}>${safe(title)}${n&&!(completed&&!i)?'<small class="mix5">'+(n-review)+' practice · '+review+' review</small>':''}</button>${kind==='exam'?'':`<select aria-label="Minutes for ${date}" onchange="setMinutes('${date}',this.value)" ${locked?'disabled':''}>${options.map(([m,label])=>'<option value="'+m+'" '+(m===minutes?'selected':'')+'>'+label+'</option>').join('')}<option value="-1">Reset</option></select>`}</div>`
+ }).join('')+'</section>'
+}
+function weekly5(){
+ const all=st.events(0)
+ const span=i=>all.filter(q=>q.date>=st.day(i-6)&&q.date<=st.day(i))
+ const now=span(0),prev=span(-7)
+ const stats=a=>{
+  const timed=a.filter(q=>q.seconds>0&&q.answer!=null)
+  return [a.length,new Set(a.map(q=>q.date)).size,a.length?Math.round(100*a.filter(q=>q.ok).length/a.length)+'%':'—',timed.length?Math.round(timed.reduce((s,q)=>s+q.seconds,0)/timed.length)+' s':'—']
+ }
+ const a=stats(now),b=stats(prev)
+ const groups=new Map()
+ for(const q of now)if(q.academic){
+  const code=q.academic.code
+  if(!groups.has(code))groups.set(code,{skill:q.academic.skill,miss:0,win:0})
+  const item=groups.get(code)
+  if(!q.ok)item.miss++
+  else if(!q.hintsUsed&&!['Guess','Unsure'].includes(q.certainty))item.win++
+ }
+ const repeated=[...groups.values()].filter(g=>g.miss>=2).sort((a,b)=>b.miss-a.miss)[0]
+ const gained=[...groups].filter(([code,g])=>g.win>=2&&!g.miss&&prev.some(q=>q.academic?.code===code&&!q.ok))[0]?.[1]
+ return '<section class="card road3"><h2>Weekly Report</h2><table class="week5"><thead><tr><th>Practice</th><th>Last 7 days</th><th>Prior 7</th></tr></thead><tbody>'+['Questions','Active days','Accuracy','Time / answer'].map((k,i)=>'<tr><th>'+k+'</th><td>'+a[i]+'</td><td>'+b[i]+'</td></tr>').join('')+'</tbody></table>'+
+ (gained?'<p>'+safe(gained.skill)+' · '+gained.win+' unaided correct and no misses after a miss last week.</p>':'')+
+ (repeated?'<button class="textbtn" onclick="enterStudy(\'notebook\')">'+safe(repeated.skill)+' · '+repeated.miss+' misses</button>':'')+
+ '<button class="textbtn" onclick="go(\'plan\')">View study plan</button></section>'
+}
+function compare5(){
+ if(state.history.length<2)return ''
+ const options=state.history.map((q,i)=>'<option value="'+i+'">'+scoreDate(q)+' · '+points(q)+'</option>').join('')
+ return '<section class="card road3"><h2>Compare Tests</h2><div class="compare5">'+['Test A','Test B'].map((name,i)=>'<label>'+name+'<select id="cmp'+i+'" onchange="compareScores5()">'+options+'</select></label>').join('')+'</div><div id="delta5" aria-live="polite"></div></section>'
+}
+function compareScores5(){
+ if(!$('delta5'))return
+ const [i,j]=[+$('cmp0').value,+$('cmp1').value].sort((a,b)=>a-b)
+ const a=state.history[i],b=state.history[j]
+ $('delta5').innerHTML=i===j?'Choose two different tests.':[['Total',points],['Math',q=>q.m],['Reading & Writing',q=>q.r]].map(([k,get])=>{
+ const change=get(b)-get(a)
+ return '<p class="delta5"><span>'+k+'</span><strong>'+get(a)+' → '+get(b)+' ('+(change>0?'+':'')+change+')</strong></p>'
+ }).join('')+(b.domains||[]).filter(x=>a.domains?.includes(x)).map(x=>'<p>Flagged twice · '+safe(x)+'</p>').join('')
+}
+const weekdays5=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+$('prefs').querySelector('.switches').insertAdjacentHTML('beforebegin',`<label>SAT date<input type="date" id="exam5"></label>
+<fieldset class="schedule5"><legend>Weekly schedule</legend>${weekdays5.map((name,i)=>'<label>'+name+'<select id="day5'+i+'"><option value="-1">Default</option><option value="0">Rest</option>'+[10,20,30,45].map(n=>'<option value="'+n+'">'+n+' min</option>').join('')+'</select></label>').join('')}</fieldset>
+<label>Mock every two weeks<select id="mock5"><option value="-1">Off</option>${weekdays5.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>`)
+function offline5(){
+ const label=$('offline5')
+ if(!label)return
+ label.textContent=offlineReady5?'Ready offline':'Offline copy unavailable'
+}
+let offlineReady5=false
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady5=true;offline5()}).catch(offline5)
 }

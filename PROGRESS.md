@@ -1,3 +1,9 @@
+## Phase 5 — Schedule and offline access
+
+Study preferences now include an optional exam date, recurring weekday durations, rest and fortnightly mock suggestions. Rest days supersede recurring mocks. Exam week suppresses automatic mock suggestions. Explicit per-date overrides take precedence except on exam day or an active session. Progress compares two rolling weeks of local attempts and any two recorded tests. Export or restore JSON for manual transfer. Restore replaces existing records after confirmation. No login or cloud sync.
+
+The installable app caches a scoped static shell only. Bump sw.js revision with asset changes. External links need connectivity. Chromium checked offline reload, question interaction, score comparison, and JSON restoration with a saved session at 375 and 1300 px. Native iOS installation remains unverified.
+
 ## Session exits
 
 Practice lists locally saved runs separately. Exit can save or discard the active run. Reserved prompts remain excluded from new sets. Timed deadlines keep running.

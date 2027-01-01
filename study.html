@@ -977,7 +977,7 @@ html body #m #view .labGrid .labTile svg{display:block;flex:none;width:88px;heig
 .labTile svg circle:not(.ring){fill:var(--alt);stroke:var(--tile);stroke-width:1.2}
 @media(max-width:560px){#view .academyHome{gap:18px}#view .academyHome .labStatus{padding:12px;gap:8px;font-size:14px}#view .labStatus button.primary{padding:8px 12px;font-size:14px}html body #m #view .labGrid .labTile svg{width:68px}html body #m #view .labGrid button.labTile{font-size:16px;padding:10px;gap:12px}.labGrid{gap:8px}}
 </style>
-<link rel="stylesheet" href="workspace.css?v=30"></head>
+<link rel="stylesheet" href="workspace.css?v=50"></head>
 <body><div id="warn" role="status"></div>
 <nav id="n"></nav>
 <main id="m"></main>
@@ -2959,7 +2959,7 @@ function analytics(){
 
 
 function backup(){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({sat:S,custom,data:D})],{type:'application/json'}));a.download='SAT Daily-'+day()+'.json';a.click()
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({sat:S,custom,data:D})],{type:'application/json'}));a.download='1600-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 async function restore(f){
  if(!f)return
@@ -2968,7 +2968,12 @@ async function restore(f){
  if(!full&&!old.onboarded&&!old.hist&&!old.scores||full&&(!Array.isArray(o.custom)||!o.custom.every(valid)||!Array.isArray(o.data.log)||!o.data.done||!Array.isArray(o.data.tests)))throw Error()
  if(full&&(!o.data.log.every(r=>typeof r.id==='string'&&Number.isInteger(r.l)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&typeof r.due==='string')||!Number.isInteger(o.data.course)))throw Error()
  if(!confirm(full?'Replace all local progress with this backup?':'Replace only the original SAT Daily records? SAT Daily activity will be kept.'))return
- since=0;clearInterval(timer);put('satnb',old);if(full){put('folio.v1',o.data);put('satnb_courses',o.custom)}location.reload()
+ const writes=full?{'satnb':old,'folio.v1':o.data,'satnb_courses':o.custom}:{satnb:old}
+ const originals=Object.keys(writes).map(k=>[k,localStorage.getItem(k)])
+ try{for(const [k,v] of Object.entries(writes))localStorage.setItem(k,JSON.stringify(v))}
+ catch{for(const [k,v] of originals.reverse())if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)
+ return alert('Insufficient storage. Restore canceled.')}
+ since=0;clearInterval(timer);if(parent!==window)parent.location.reload();else location.reload()
  }catch{alert('Choose a valid SAT Daily JSON backup.')}
 }
 function legacyMath(doc){
@@ -3068,8 +3073,19 @@ function tag(i,v){
 function latestReport(){
  return (S.scores||[]).filter(x=>Number.isFinite(x.m)&&Number.isFinite(x.r)).slice().sort((a,b)=>String(a.d||'').localeCompare(String(b.d||''))).at(-1)
 }
+function schedule5(date){
+ if(date===D.examDate)return 'exam'
+ const weekday=new Date(date+'T12:00:00').getDay()
+ const override=D.weekMinutes?.[date]
+ if(override!=null)return override===0?'rest':override===134?'mock':'study'
+ if(D.weekly5?.[weekday]===0)return 'rest'
+ const diff=(Date.parse(date)-Date.parse(D.mockAnchor))/86400000
+ const until=(Date.parse(D.examDate)-Date.parse(date))/86400000
+ if(weekday===D.mockDay&&diff>=0&&diff%14===0&&(!D.examDate||until>=7))return 'mock'
+ return 'study'
+}
 function minutesFor(date=day()){
- const n=D.weekMinutes?.[date]
+ const n=D.weekMinutes?.[date]??D.weekly5?.[new Date(date+"T12:00:00").getDay()]
  return [10,20,30,45].includes(n)?n:D.minutes||20
 }
 function weeklyPlan(){
@@ -3077,6 +3093,8 @@ function weeklyPlan(){
  const due=queue(0,false,true),used=new Set()
  return range(7).map(i=>{
   const date=day(i),minutes=minutesFor(date)
+  const kind=!i&&(D.daily||D.dailyDone?.date===date)?'study':schedule5(date)
+  if(kind!=='study')return {date,kind,minutes:kind==='mock'?134:0,n:0}
   const eligible=profiles.filter(x=>pool.some(q=>key(q)===x.id))
   const planned=eligible.map(x=>{
    const dueNow=due.some(q=>key(q)===x.id&&q.due<=date)
@@ -3085,7 +3103,7 @@ function weeklyPlan(){
   const p=i===0&&D.daily?D.daily:layout(minutes,i&&planned.length?planned:profiles)
   const x=planned.find(x=>x.id===p.focus)||profiles.find(x=>x.id===p.focus)
   if(x)used.add(x.l.id)
-  return {date,minutes:p.minutes,focus:x,why:p.why,rw:p.rw,n:pool.length||D.daily?p.slots.length:0,review:p.review}
+  return {date,kind,minutes:p.minutes,focus:x,why:p.why,rw:p.rw,n:pool.length||D.daily?p.slots.length:0,review:p.review}
  })
 }
 function confidenceControl(a){
@@ -3698,7 +3716,7 @@ function curriculumReport(){
  make.forEach((g,i)=>{if(library[g.l]?.c===0){const c=generatorTags[i];if(c)coverage[c].generators++;else issues.push({id:'g'+i,issue:'unmapped generator'})}})
  return {version:curriculumVersion,fixed:fixed.length,covered:Object.values(coverage).filter(c=>c.fixed||c.generators).length,coverage,issues,verified:fixed.filter(verifiedMath).length,unreviewed:fixed.filter(q=>academicFor(q)?.status!=='verified').length}
 }
-return {heroDaily,restoreSet,reading,pace4,routeModule,weeklyPlan,minutesFor,bankPage,reports,training,fitLab,notebook,mistakes,challenges,startChallenge,diagnostic,expose,freshReview,problemSets,startSet,curriculum,difficultyLevels,academicFor,instructionalDifficulty,curriculumEvidence,curriculumReport,layout,evidence,launch,day,report,tag,satAnswer,pilotStart,save,go,lesson,library,setup,begin,pick,fullSAT,analytics,settings,queue,ls,events,stats,score,plan,courses:['Digital SAT'],select,leave,
+return {heroDaily,schedule5,restoreSet,reading,pace4,routeModule,weeklyPlan,minutesFor,bankPage,reports,training,fitLab,notebook,mistakes,challenges,startChallenge,diagnostic,expose,freshReview,problemSets,startSet,curriculum,difficultyLevels,academicFor,instructionalDifficulty,curriculumEvidence,curriculumReport,layout,evidence,launch,day,report,tag,satAnswer,pilotStart,save,go,lesson,library,setup,begin,pick,fullSAT,analytics,settings,queue,ls,events,stats,score,plan,courses:['Digital SAT'],select,leave,
  explanation:i=>items.find(q=>q.id==='sat'+i).e,explanationHTML:i=>explanation(items.find(q=>q.id==='sat'+i)),esc,legacyMath,refresh,skills,lab,restore,backup,adaptive,resume:resumeSession,
  get course(){return Math.max(0,C)},get pending(){return D.run?.mode||(D.modules?'Digital SAT':'')},
  get handlers(){return handlers},get done(){return D.done},get data(){return D}}
