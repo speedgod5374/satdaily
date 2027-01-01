@@ -2400,6 +2400,10 @@ function unseen(used=[],includeRun=true){
  for(const q of items)if(/^sat\d+$/.test(q.id)&&S[q.id.slice(3)]?.n)block(q)
  for(const r of [D.parked,D.pausedDaily,includeRun&&D.run])if(r?.set)r.set.forEach(a=>block(a.q))
  for(const m of D.modules||[])m.forEach(block)
+ for(const entry of D.savedSets||[]){
+  entry.run?.set.forEach(a=>block(a.q))
+  entry.modules?.forEach(m=>m.forEach(block))
+ }
  return q=>!ids.has(q.id)&&!prompts.has(q.p)
 }
 function expose(q){
@@ -2789,7 +2793,7 @@ function fullSAT(){
 function moduleStart(){
  C=0;page=3;
  let i=4-D.modules.length,t=(i<2?'Reading & Writing':'Math')+' · Module '+(i%2+1),min=i<2?32:35
- draw(panel(t,(i%2?'':'<p>Module 2 adapts to your accuracy. This practice test gives raw results only.</p>')+'<p>'+D.modules[0].length+' questions · '+min+' minutes</p>'+(i===2?'<p>Take a 10-minute break before starting math.</p>':'')+btn('Begin module',()=>{let set=D.modules.shift();begin(set,t,min)},'primary')),'Digital SAT')
+ draw(panel(t,(i%2?'':'<p>Module 2 adapts to your accuracy. This practice test gives raw results only.</p>')+'<p>'+D.modules[0].length+' questions · '+min+' minutes</p>'+(i===2?'<p>Take a 10-minute break before starting math.</p>':'')+btn('Begin module',()=>{let set=D.modules.shift();begin(set,t,min)},'primary')+btn('Exit',exitChoices,'plain')),'Digital SAT')
 }
 function begin(set,mode,min=0,adaptivePlan=null){
  set=set.filter(q=>library[q.l]?.c===0)
@@ -2843,11 +2847,11 @@ function showQ(){
  const count=a.hintsUsed||0
  const help=timed?'':(q.hints||[]).slice(0,count).map(h=>'<div class=note>'+math(h)+'</div>').join('')+
   (!a.saved&&count<q.hints?.length?btn('Show hint',()=>{a.hintsUsed=count+1;save();showQ()},'plain'):'')
- if(timed){ draw(`<div class="stack focus"><div class=spread>${btn('← Save & exit',()=>parent!==window&&typeof parent.closeStudy==='function'?parent.closeStudy():r.mode===dailyMode?show('Home'):go(page),'plain')}<strong id=clock></strong>${btn(flagLabel(a.flag),b=>{a.flag=!a.flag;b.innerHTML=flagLabel(a.flag);b.setAttribute('aria-pressed',a.flag);save()},'flagControl','aria-label="Flag question" aria-pressed="'+!!a.flag+'"')}</div><section class="box stack taskSheet" style="--topic:${unitColor(l.u)}"><div class=spread><small>${esc(r.mode)} · ${r.k+1} / ${r.set.length}</small><small>${esc(l.u)}</small></div>${bar(r.k+1,r.set.length)}${r.mode===dailyMode?'<div class=dailyTip><b>'+(D.daily.slots[r.k].review?'Review':'Practice')+' · '+esc(l.skills[q.s])+'</b><br>'+esc(q.tip)+'</div>':''}<div class=prose id=prompt>${math(q.p)}</div>${help}<div class=stack id=answers></div><div class=row>${btn(detailIcon('pencil')+'<span>Scratchpad</span>',()=>togglePad(a))}${C<4?'<a target="_blank" rel=noopener href="https://www.desmos.com/calculator">Desmos ↗</a>':''}</div>${scratchMarkup(a,q)}${actions}</section></div>`)
+ if(timed){ draw(`<div class="stack focus"><div class=spread>${btn('← Exit',exitChoices,'plain')}<strong id=clock></strong>${btn(flagLabel(a.flag),b=>{a.flag=!a.flag;b.innerHTML=flagLabel(a.flag);b.setAttribute('aria-pressed',a.flag);save()},'flagControl','aria-label="Flag question" aria-pressed="'+!!a.flag+'"')}</div><section class="box stack taskSheet" style="--topic:${unitColor(l.u)}"><div class=spread><small>${esc(r.mode)} · ${r.k+1} / ${r.set.length}</small><small>${esc(l.u)}</small></div>${bar(r.k+1,r.set.length)}${r.mode===dailyMode?'<div class=dailyTip><b>'+(D.daily.slots[r.k].review?'Review':'Practice')+' · '+esc(l.skills[q.s])+'</b><br>'+esc(q.tip)+'</div>':''}<div class=prose id=prompt>${math(q.p)}</div>${help}<div class=stack id=answers></div><div class=row>${btn(detailIcon('pencil')+'<span>Scratchpad</span>',()=>togglePad(a))}${C<4?'<a target="_blank" rel=noopener href="https://www.desmos.com/calculator">Desmos ↗</a>':''}</div>${scratchMarkup(a,q)}${actions}</section></div>`)
 }else{
  const ok=a.answer===q.a[0]
  const phase=r.mode===dailyMode&&D.daily?.slots[r.k]?.review?'Review · ':''
- const exit=()=>{tick();if(parent!==window)parent.closeStudy();else show('Home')}
+ const exit=exitChoices
  const sheet=a.saved?`<dialog id="reasonSheet"><div class="spread"><h2>Explanation</h2>${btn('Close',()=>$('reasonSheet').close(),'plain')}</div><div class="reasonBody"><p>Correct answer · ${math(q.a[0])}</p>${explanation(q)}${masteryCheck(q,D.log[a.logIndex])}<p>${btn('Study '+esc(l.name),()=>{if(r.mode===dailyMode)leave();lesson(l)},'plain')}</p></div></dialog>`:''
  const footer=a.saved?`<footer class="dock ${ok?'goodAnswer':'badAnswer'}">${feedbackHeading(ok)}<div class="dockActions">${btn('Explanation',()=>{$('reasonSheet').showModal();fitFormulas($('reasonSheet'))})}${btn(r.k+1===r.set.length?'See results':'Next',()=>r.k+1===r.set.length?finish():jump(r.k+1),'primary')}</div></footer>`:'<footer class="dock">'+actions+'</footer>'
  draw(`<div class="prismRun"><div class="runHead">${btn('×',exit,'plain','aria-label="Save and exit"')}<div><small>Question ${r.k+1} of ${r.set.length}</small>${bar(r.k+1,r.set.length)}</div><span id="clock"></span>${btn(flagLabel(a.flag),b=>{a.flag=!a.flag;b.innerHTML=flagLabel(a.flag);b.setAttribute('aria-pressed',a.flag);save()},'flagControl','aria-label="Flag question" aria-pressed="'+!!a.flag+'"')}</div><section class="runBody"><div class=spread><small>${phase}${esc(l.name)}</small>${q.academic&&items.some(x=>x.id===q.id)?bookmark25(q):""}</div><div class="prose" id="prompt">${math(q.p)}</div><div class="stack" id="answers"></div><div class="row">${help}${btn('Scratchpad',()=>togglePad(a),'plain')}${C<4&&!reading(l)?'<a target="_blank" rel="noopener" href="https://www.desmos.com/calculator">Desmos</a>':''}</div>${!a.saved?confidenceControl(a):''}${scratchMarkup(a,q)}${!ok&&a.saved?classify(D.log[a.logIndex]):''}</section>${footer}${sheet}</div>`)
@@ -2975,7 +2979,39 @@ function legacyMath(doc){
 function settings(){
  draw(panel('Progress backup',`<p>Saved in this browser. Export before switching devices or opening a different file.</p><div class=row>${btn('Export backup',backup,'primary')}${btn('Restore backup',()=>$('file').click())}<input type=file accept=".json" hidden id=file onchange="study.restore(this.files[0])"></div>`),'Backup & restore')
 }
-function leave(){tick();if(D.run?.mode===dailyMode){D.pausedDaily=D.run;delete D.run;save()}unpark();clearInterval(timer);handlers=[];if(C<0)select(0)}
+function parkSession(){
+ if(!D.run&&!D.modules)return
+ if(D.run?.mode===dailyMode)D.pausedDaily=D.run
+ else (D.savedSets??=[]).unshift({run:D.run,modules:D.modules,moduleResults:D.moduleResults})
+ delete D.run;delete D.modules;delete D.moduleResults
+ save()
+}
+function restoreSet(i){
+ const entry=D.savedSets?.splice(i,1)[0]
+ if(!entry)return
+ parkSession()
+ Object.assign(D,entry);C=0;save();resumeSession()
+}
+function exitChoices(){
+ const dlg=document.createElement('dialog')
+ dlg.style.cssText='width:min(340px,90vw);padding:20px;border:none;border-radius:18px;background:var(--card,Canvas);color:inherit'
+ dlg.innerHTML='<form method="dialog" class="stack"><h2>Leave session?</h2><p>Resume later from Practice.'+(D.run?.end?' The test timer keeps running.':'')+'</p><button class="primary" value="save">Save and exit</button><button value="end">End session</button><button class="plain" value="cancel">Keep working</button></form>'
+ document.body.append(dlg)
+ dlg.onclose=()=>{
+  dlg.remove()
+  if(!['save','end'].includes(dlg.returnValue))return
+  if(dlg.returnValue==='end'&&!confirm('End this session? Checked answers and completed modules stay in history. Unsubmitted work will be lost.'))return
+  tick();clearInterval(timer)
+  if(dlg.returnValue==='end'){
+   if(D.run?.mode===dailyMode)delete D.daily
+   delete D.run;delete D.modules;delete D.moduleResults;save()
+  }else parkSession()
+  if(parent!==window&&parent.leaveStudyFor)parent.leaveStudyFor('practice')
+  else go(2)
+ }
+ dlg.showModal()
+}
+function leave(){tick();parkSession();unpark();clearInterval(timer);handlers=[];if(C<0)select(0)}
 function select(){C=0;save()}
 function resumeSession(){
  if(D.run){C=D.run.c;showQ()}else if(D.modules)moduleStart()
@@ -3662,7 +3698,7 @@ function curriculumReport(){
  make.forEach((g,i)=>{if(library[g.l]?.c===0){const c=generatorTags[i];if(c)coverage[c].generators++;else issues.push({id:'g'+i,issue:'unmapped generator'})}})
  return {version:curriculumVersion,fixed:fixed.length,covered:Object.values(coverage).filter(c=>c.fixed||c.generators).length,coverage,issues,verified:fixed.filter(verifiedMath).length,unreviewed:fixed.filter(q=>academicFor(q)?.status!=='verified').length}
 }
-return {heroDaily,reading,pace4,routeModule,weeklyPlan,minutesFor,bankPage,reports,training,fitLab,notebook,mistakes,challenges,startChallenge,diagnostic,expose,freshReview,problemSets,startSet,curriculum,difficultyLevels,academicFor,instructionalDifficulty,curriculumEvidence,curriculumReport,layout,evidence,launch,day,report,tag,satAnswer,pilotStart,save,go,lesson,library,setup,begin,pick,fullSAT,analytics,settings,queue,ls,events,stats,score,plan,courses:['Digital SAT'],select,leave,
+return {heroDaily,restoreSet,reading,pace4,routeModule,weeklyPlan,minutesFor,bankPage,reports,training,fitLab,notebook,mistakes,challenges,startChallenge,diagnostic,expose,freshReview,problemSets,startSet,curriculum,difficultyLevels,academicFor,instructionalDifficulty,curriculumEvidence,curriculumReport,layout,evidence,launch,day,report,tag,satAnswer,pilotStart,save,go,lesson,library,setup,begin,pick,fullSAT,analytics,settings,queue,ls,events,stats,score,plan,courses:['Digital SAT'],select,leave,
  explanation:i=>items.find(q=>q.id==='sat'+i).e,explanationHTML:i=>explanation(items.find(q=>q.id==='sat'+i)),esc,legacyMath,refresh,skills,lab,restore,backup,adaptive,resume:resumeSession,
  get course(){return Math.max(0,C)},get pending(){return D.run?.mode||(D.modules?'Digital SAT':'')},
  get handlers(){return handlers},get done(){return D.done},get data(){return D}}
