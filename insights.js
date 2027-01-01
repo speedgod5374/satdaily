@@ -23,11 +23,23 @@ function insightData(engine){
  });
  return {domains,rows};
 }
-function insightFunnelData(engine,rows){
+function stages25(engine,rows){
  const evidence=engine.curriculumEvidence();
  const practiced=evidence.filter(x=>x.attempts>0),sufficient=practiced.filter(x=>x.distinct>=3),strong=sufficient.filter(x=>x.label==='Check retention');
  const retained=strong.filter(x=>rows.filter(r=>r.code===x.id).slice(-8).some(({r,ok})=>ok&&r.review===true&&r.hintsUsed===0&&r.date>=engine.day(-21)));
- return [evidence.length,practiced.length,sufficient.length,strong.length,retained.length];
+ return [evidence,practiced,sufficient,strong,retained]
+}
+function insightFunnelData(engine,rows){return stages25(engine,rows).map(a=>a.length)}
+function stage25(i,label){
+ const list=stages25(st,insightData(st).rows)[i]
+ $('insightTitle').textContent=label
+ $('insightBody').innerHTML=list.map(x=>'<button class="stageLink" onclick="openSkill25(this)">'+safe(x.skill)+'</button>').join('')||'<p>No skills at this stage yet.</p>'
+ $('insightDialog').showModal()
+}
+function openSkill25(b){
+ $('insightDialog').close()
+ enterStudy('bank',{skill:b.textContent})
+
 }
 // Two-column Sankey: subject is encoded by node/ribbon color, with counts outside
 // the ribbons; each domain contributes its exact correct and incorrect totals.
@@ -63,17 +75,18 @@ function insightFunnelShape(counts){
 function insightFunnel(){
  const {rows}=insightData(st),counts=insightFunnelData(st,rows),labels=['All skills','Practiced','Assessed','Strong','Spaced review'];
  const total=counts[0]||1;
- return `<section class="card insight-funnel"><div class="card-head"><h2>Skill Mastery Funnel</h2>${insightInfo('How mastery stages are measured','Mastery stages','<p>Each stage is a subset of the previous stage. Percentages are relative to all curriculum skills.</p><dl><div><dt>Assessed</dt><dd>At least 3 distinct recent questions.</dd></div><div><dt>Strong</dt><dd>At least 80% correct without hints over the most recent 8 attempts, or fewer if only 3–7 are recorded.</dd></div><div><dt>Spaced review</dt><dd>A successful, unaided due review within the recent 8 attempts and last 21 days.</dd></div></dl><p class="insight-note">These are practice indicators, not confirmed SAT mastery.</p>')}</div><div class="insight-value">${counts[1]}<span> / ${counts[0]} skills practiced</span></div><div class="funnel-v2"><div class="funnel-plot"><div class="funnel-pcts">${counts.map((n,i)=>`<span><b>${Math.round(n/total*100)}%</b></span>`).join('')}</div><svg class="funnel-shape" viewBox="0 0 500 108" preserveAspectRatio="none" role="img" aria-label="Skill funnel: ${labels.map((l,i)=>l+' '+counts[i]).join(', ')}"><path class="funnel-guide" d="M0 54H500"/><g class="funnel-halo">${insightFunnelShape(counts)}</g>${insightFunnelShape(counts)}${[100,200,300,400].map(x=>`<path class="funnel-divider" d="M${x} 8V100"/>`).join('')}</svg></div><div class="funnel-stages">${counts.map((n,i)=>`<div class="funnel-stage"><span><i class="stage-${i}"></i>${labels[i]}</span><b>${n}</b></div>`).join('')}</div></div></section>`;
+ return `<section class="card insight-funnel"><div class="card-head"><h2>Skill Mastery Funnel</h2>${insightInfo('How mastery stages are measured','Mastery stages','<p>Each stage is a subset of the previous stage. Percentages are relative to all curriculum skills.</p><dl><div><dt>Assessed</dt><dd>At least 3 distinct recent questions.</dd></div><div><dt>Strong</dt><dd>At least 80% correct without hints over the most recent 8 attempts, or fewer if only 3–7 are recorded.</dd></div><div><dt>Spaced review</dt><dd>A successful, unaided due review within the recent 8 attempts and last 21 days.</dd></div></dl><p class="insight-note">These are practice indicators, not confirmed SAT mastery.</p>')}</div><div class="insight-value">${counts[1]}<span> / ${counts[0]} skills practiced</span></div><div class="funnel-v2"><div class="funnel-plot"><div class="funnel-pcts">${counts.map((n,i)=>`<span><b>${Math.round(n/total*100)}%</b></span>`).join('')}</div><svg class="funnel-shape" viewBox="0 0 500 108" preserveAspectRatio="none" role="img" aria-label="Skill funnel: ${labels.map((l,i)=>l+' '+counts[i]).join(', ')}"><path class="funnel-guide" d="M0 54H500"/><g class="funnel-halo">${insightFunnelShape(counts)}</g>${insightFunnelShape(counts)}${[100,200,300,400].map(x=>`<path class="funnel-divider" d="M${x} 8V100"/>`).join('')}</svg></div><div class="funnel-stages">${counts.map((n,i)=>`<button type="button" class="funnel-stage" onclick="stage25(${i},'${labels[i]}')"><span><i class="stage-${i}"></i>${labels[i]}</span><b>${n}</b></button>`).join('')}</div></div></section>`;
 }
 function insightDifficulty(){
  const {domains,rows}=insightData(st),levels=st.difficultyLevels;
  const cells=domains.map(d=>({...d,levels:levels.map((_,i)=>{const a=rows.filter(r=>r.domain===d.name&&r.level===i+1);return {n:a.length,c:a.filter(r=>r.ok).length}})}));
  const omitted=rows.filter(r=>r.domain==='Unmapped'||!r.level).length;
- return `<section class="card insight-difficulty"><div class="card-head"><h2>Difficulty by Domain</h2><span class="insight-period">All time</span></div><p class="insight-caption">Correct answers by instructional difficulty. Select a cell for its exact sample size.</p><div class="difficulty-grid" role="group" aria-label="Difficulty accuracy heatmap"><span></span>${levels.map((l,i)=>`<span class="difficulty-level" title="${l}">L${i+1}</span>`).join('')}${cells.map(d=>`<span class="difficulty-domain" title="${d.name}">${insightShort[d.name]}</span>`+d.levels.map(({n,c},i)=>{const rate=n?Math.round(c/n*100)/100:null;const band=n===0?'none':rate<.5?'low':rate<.8?'mid':'high';const detail=`${d.name} · ${levels[i]}: ${n?c+' of '+n+' correct'+(n<3?' (limited evidence)':''):'No attempts'}`;return `<button type="button" class="difficulty-cell ${band} ${n>0&&n<3?'limited':''}" aria-label="${detail}" aria-pressed="false" title="${detail}" onclick="selectInsightCell(this)">${n?Math.round(rate*100)+'%':'—'}</button>`}).join('')).join('')}</div><div class="difficulty-legend"><span><i class="none"></i>No data</span><span><i class="low"></i>&lt;50%</span><span><i class="mid"></i>50–79%</span><span><i class="high"></i>80–100%</span><span><i class="limited"></i>1–2 attempts</span></div><output class="difficulty-output" aria-live="polite">L1 Foundation · L5 Complex transfer${omitted?' · '+omitted+' unclassified attempts excluded':''}</output></section>`;
+ return `<section class="card insight-difficulty"><div class="card-head"><h2>Difficulty by Domain</h2><span class="insight-period">All time</span></div><p class="insight-caption">Correct answers by instructional difficulty. Select a cell for its exact sample size.</p><div class="difficulty-grid" role="group" aria-label="Difficulty accuracy heatmap"><span></span>${levels.map((l,i)=>`<span class="difficulty-level" title="${l}">L${i+1}</span>`).join('')}${cells.map(d=>`<span class="difficulty-domain" title="${d.name}">${insightShort[d.name]}</span>`+d.levels.map(({n,c},i)=>{const rate=n?Math.round(c/n*100)/100:null;const band=n===0?'none':rate<.5?'low':rate<.8?'mid':'high';const detail=`${d.name} · ${levels[i]}: ${n?c+' of '+n+' correct'+(n<3?' (limited evidence)':''):'No attempts'}`;return `<button type="button" class="difficulty-cell ${band} ${n>0&&n<3?'limited':''}" aria-label="${detail}" aria-pressed="false" title="${detail}" data-domain="${d.name}" data-level="${levels[i]}" onclick="selectInsightCell(this)">${n?Math.round(rate*100)+'%':'—'}</button>`}).join('')).join('')}</div><div class="difficulty-legend"><span><i class="none"></i>No data</span><span><i class="low"></i>&lt;50%</span><span><i class="mid"></i>50–79%</span><span><i class="high"></i>80–100%</span><span><i class="limited"></i>1–2 attempts</span></div><output class="difficulty-output" aria-live="polite">L1 Foundation · L5 Complex transfer${omitted?' · '+omitted+' unclassified attempts excluded':''}</output></section>`;
 }
 function selectInsightCell(button){
  const card=button.closest('section');
  card.querySelectorAll('.difficulty-cell[aria-pressed="true"]').forEach(e=>e.setAttribute('aria-pressed','false'));
  button.setAttribute('aria-pressed','true');card.querySelector('output').textContent=button.getAttribute('aria-label');
+ const drill=document.createElement('button');drill.textContent='Browse questions';drill.className='textbtn';drill.onclick=()=>enterStudy('bank',{domain:button.dataset.domain,level:button.dataset.level});card.querySelector('output').append(' ',drill)
 }
 function insightCards(){return '<div class="insight-grid">'+insightSankey()+insightFunnel()+insightDifficulty()+'</div>'}

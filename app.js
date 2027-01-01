@@ -9,13 +9,15 @@ Object.assign(icons,{
  plan:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>'
 })
 const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>';
-const nav=[['home','Today'],['plan','Plan'],['practice','Practice'],['progress','Progress'],['library','Learn']];
+Object.assign(icons,{training:'<path d="M3 10v4m3-8v12m12-12v12m3-8v4M6 12h12"/>',tests:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6M9 10h6m-6 4h6"/>',more:'<path d="M4 12h1m6 0h1m6 0h1" stroke-width="3"/>'})
+const nav=[['home','Today'],['plan','Plan'],['library','Learn'],['practice','Practice'],['training','Training'],['tests','Tests'],['progress','Progress']]
+const phone=[nav[0],nav[2],nav[3],nav[4],['more','More']]
 const subjectSymbols={
  math:'<path d="M3 13l3-1 3 7L13 5h8M15 11l6 6m0-6-6 6"/>',
  rw:'<path d="M12 6.5C9 4.6 5.7 4.3 3 5v13c3-.8 6-.3 9 1.5 3-1.8 6-2.3 9-1.5V5c-2.7-.7-6-.4-9 1.5ZM12 6.5v13M6 9l3 .6M6 12.5l3 .6M15 9.6l3-.6M15 13.1l3-.6"/>'
 };
 const shape=type=>'<span class="shape '+type+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(subjectSymbols[type]||icons[type]||icons.practice)+'</svg></span>';
-function renderNav(){for(const id of ['nav','mobileNav'])$(id).innerHTML=nav.map(([key,label])=>'<button data-page="'+key+'" class="'+(current===key?'active':'')+'" '+(current===key?'aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></button>').join('');document.querySelectorAll('[data-page]').forEach(e=>e.onclick=()=>go(e.dataset.page))}
+function renderNav(){for(const id of ['nav','mobileNav'])$(id).innerHTML=(id==='nav'?nav:phone).map(([key,label])=>'<button data-page="'+key+'" class="'+(current===key?'active':'')+'" '+(current===key?'aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></button>').join('');document.querySelectorAll('[data-page]').forEach(e=>e.onclick=()=>go(e.dataset.page))}
 function header(title,subtitle='',action=''){return '<div class="heading"><div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+action+'</div>'}
 const points=q=>q.m+q.r
 function scoreDate(q){
@@ -76,14 +78,17 @@ function sync(){
  const ring=document.querySelector('.small-orbit');if(ring){const pct=state.score?Math.max(0,Math.min(100,(points(state.score)-400)/(state.goal-400)*100)):0;ring.style.setProperty('--goal-fill',pct+'%');ring.style.setProperty('--ring-fill',pct===100?'var(--good)':'var(--goal-progress)');ring.setAttribute('aria-hidden','true')}
  document.querySelector('.date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
 }
-function go(page){current=page;renderNav();render();$('crumb').textContent=nav.find(n=>n[0]===page)?.[1]||'Today';window.scrollTo(0,0)}
+function go(page){current=page;renderNav();render();$('crumb').textContent=nav.find(n=>n[0]===page)?.[1]||'More';window.scrollTo(0,0)}
 function closeStudy(){leaveStudyFor(current)}
 function leaveStudyFor(page){st.leave();document.body.classList.remove('studying');engine.document.getElementById('m').replaceChildren();go(page)}
-function prismNav(tab){const active=({Home:current,Learn:'library',Practice:'practice',Review:'practice',Progress:'progress',Settings:''})[tab];return '<div class="prism-nav-brand">'+document.querySelector('.brand').innerHTML+'</div>'+nav.map(([key,label])=>'<button data-prism-page="'+key+'" '+(active===key?'aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></button>').join('')+'<div class="prism-nav-goal">Goal: '+state.goal+'</div>'}
+function prismNav(tab){const active=({Home:current,Learn:'library',Practice:current,Review:'practice',Progress:'progress',Settings:''})[tab];return '<div class="prism-nav-brand">'+document.querySelector('.brand').innerHTML+'</div>'+[...nav,['more','More']].map(([key,label])=>'<button data-prism-page="'+key+'" '+(active===key?'aria-current="page"':'')+'>'+icon(key)+'<span>'+label+'</span></button>').join('')+'<div class="prism-nav-goal">Goal: '+state.goal+'</div>'}
 function enterStudy(action,id){
+ if(action==='score')return openScore()
+ if(action==='history')return openHistory()
+ if(action==='more')return go('tests')
  engine.scrollTo(0,0)
  if(action!=='resume'&&action!=='daily')st.select(0)
- const routes={training:()=>st.training(id),notebook:()=>st.notebook(),challenge:()=>st.startChallenge(id),sets:()=>st.startSet(id),daily:st.launch,resume:st.resume,adaptive:st.adaptive,custom:()=>st.go(2,0),timed:()=>st.go(3,0),stats:()=>st.go(4,0),mastery:()=>engine.show('Progress'),review:()=>engine.show('Review'),more:()=>engine.show('Tests'),library:()=>st.go(1,0),lesson:()=>st.lesson(st.library[id]),backup:st.settings,settings:()=>engine.show('Settings')}
+ const routes={bank:()=>st.bankPage(id||{}),reports:()=>st.reports(id||''),diag:st.diagnostic,full:st.fullSAT,guided:st.pilotStart,training:()=>st.training(id),notebook:()=>st.notebook(),challenge:()=>st.startChallenge(id),sets:()=>st.startSet(id),daily:st.launch,resume:st.resume,adaptive:st.adaptive,custom:()=>st.go(2,0),timed:()=>st.go(3,0),stats:()=>st.go(4,0),mastery:()=>engine.show('Progress'),review:()=>engine.show('Review'),more:()=>engine.show('Tests'),library:()=>st.go(1,0),lesson:()=>st.lesson(st.library[id]),backup:st.settings,settings:()=>engine.show('Settings')}
  routes[action]()
  if(engine.document.getElementById('m').childElementCount){document.body.classList.add('studying');engine.focus()}else closeStudy()
 }
@@ -104,18 +109,27 @@ function scheduleCard(){
 }
 function pathsCard(){return '<section class="card paths-card"><div class="card-head"><h2>Continue Learning</h2><button class="textbtn" onclick="go(\'library\')">All Lessons</button></div>'+st.plan(0).slice(0,2).map(l=>row(l.name,l.u,'lesson',l.id,profiles.find(x=>x.l.id===l.id)?.rw?'rw':'math')).join('')+'</section>'}
 function plan(){return header('Study Plan')+`<div class="columns"><div class="stack">${sessionCard()}${scheduleCard()}</div><section class="card"><h2>Skill Priorities</h2>${profiles.slice(0,5).map(x=>row(x.name,x.why,'lesson',x.l.id,x.rw?'rw':'math')).join('')}</section></div>`}
+const tools25=[['Question Bank','bank'],['Mistake Notebook','notebook'],['Session Reports','reports'],['Desmos Academy','training',0],['Speed Training','training',1],['Vocabulary Lab','training',2],['Concept Transfer','training',3]]
+function training(){
+ const modes=['Desmos Academy','Speed Training','Vocabulary Lab','Concept Transfer']
+ const info=[Object.values(d.labPass||{}).filter(Boolean).length+' / 7 labs complete','Timed Math and Reading & Writing','Context questions and recall','New problems for past mistakes']
+ const art=['<path d="M0 0 Q50 138 100 0 M0 86L100 53"/>','<circle cx="50" cy="45" r="32"/><path d="M50 45L68 26M45 5H55M50 5V13"/>','<path d="M8 20Q30 13 50 25Q70 13 92 20V69Q70 62 50 74Q30 62 8 69ZM50 25V74M18 33L39 36M18 44L39 47M61 36L82 33M61 47L82 44"/>','<path d="M10 25H28C48 25 52 64 72 64H90M10 64H28C48 64 52 25 72 25H90M78 13L90 25L78 37M78 52L90 64L78 76"/>']
+ return header('Training')+'<div class="hub25">'+modes.map((name,i)=>`<button onclick="enterStudy('training',${i})"><svg viewBox="0 0 100 90" aria-hidden="true">${art[i]}</svg><strong>${name}</strong><span>${info[i]}</span></button>`).join('')+'</div>'
+}
+function tests(){return header('Tests')+`<div class="columns"><section class="card"><h2>Assessments</h2>${d.modules||st.pending?row('Resume test or session','','resume'):''}${row('Diagnostic','','diag',0,'practice')}${row('Timed sets','','timed',0,'clock')}${row('Full practice test','','full',0,'tests')}</section><section class="card"><h2>Bluebook</h2>${row('Record score','','score',0,'progress')}${row('Test history','','history',0,'plan')}<a class="textbtn" href="https://bluebook.collegeboard.org/" target="_blank" rel="noopener">Open Bluebook ↗</a></section></div>`}
+function more(){return header('More')+'<section class="card">'+nav.map(([key,title])=>`<button class="subject-link" onclick="go('${key}')">${shape(key)}<h3>${title}</h3>${icon('chevron')}</button>`).join('')+'</section>'}
 function practice(){
  const sets=st.problemSets()
  const list=rw=>sets.filter(t=>t.rw===rw).map(t=>t.n?row(t.name,t.n+' Q'+(t.minutes?' · '+t.minutes+' min':''),'sets',t.id,rw?'rw':'math'):'<div class="subject-link">'+shape(rw?'rw':'math')+'<h3>'+safe(t.name)+'</h3><span class="row-count">All seen</span></div>').join('')
- return header('Practice')+`<div class="practice-list"><section class="card">${st.pending?row('Resume '+st.pending,'Continue your saved set','resume'):''}${d.pausedDaily?row('Resume Daily Plan',focus.l.name,'daily'):''}${row('Adaptive practice','A mixed set based on recent performance','adaptive')}${row('Custom practice','Choose skills, difficulty and length','custom',0,'math')}${row('Spaced review',st.queue(0).length+' due · '+st.queue(0,true).length+' mistakes','review')}${row('Timed assessments','Practice under time pressure','timed',0,'math')}${row('Full Tests and Topics','Full tests, topics and explanation pilot','more')}</section>
- <section class="card"><h2>Training</h2>${['Desmos Academy','Speed Training','Vocabulary Lab','Concept Transfer'].map((name,i)=>row(name,[Object.values(d.labPass||{}).filter(Boolean).length+'/7','', '', ''][i],'training',i,['math','clock','rw','practice'][i])).join('')}</section>
- <section class="card">${row('Mistake Notebook','','notebook',0,'library')}</section>
+ return header('Practice')+`<div class="practice-list"><section class="card">${st.pending?row('Resume '+st.pending,'Continue your saved set','resume'):''}${d.pausedDaily?row('Resume Daily Plan',focus.l.name,'daily'):''}${row('Adaptive practice','A mixed set based on recent performance','adaptive')}${row('Custom practice','Choose skills, difficulty and length','custom',0,'math')}${row('Spaced review',st.queue(0).length+' due · '+st.queue(0,true).length+' mistakes','review')}${row('Guided practice','','guided',0,'library')}</section>
+ <section class="card"><h2>Question Library</h2>${row('Question Bank','','bank',0,'library')}${row('Mistake Notebook','','notebook',0,'bookmark')}${row('Session Reports','','reports',0,'progress')}</section>
  <section class="card"><h2>Challenge</h2>${st.challenges().map(t=>t.n?row(t.name,t.n+' Q','challenge',t.id,['math','rw','practice'][t.id]):'<p>'+safe(t.name)+' · All seen</p>').join('')}</section>
  <section class="card"><h2>Math Problem Sets</h2>${list(false)}</section>
  <section class="card"><h2>Reading &amp; Writing Sets</h2>${list(true)}</section></div>`}
 function library(){const pool=st.ls(0);return header('Learning Library','')+'<div class="columns">'+[true,false].map(rw=>'<section class="card"><h2>'+(rw?'Reading & Writing':'Math')+'</h2>'+pool.filter(l=>profiles.find(x=>x.l.id===l.id)?.rw===rw).map(l=>row(l.name,(d.done[l.id]?'Completed · ':'')+l.u,'lesson',l.id,rw?'rw':'math')).join('')+'</section>').join('')+'</div>'}
 function render(){
- sync();$('view').innerHTML=({home,plan,practice,progress,library}[current])()
+ sync();$('view').innerHTML=({home,plan,practice,progress,library,training,tests,more}[current])()
+ if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('beforebegin','<section class="card">'+row('Session Reports','','reports',0,'progress')+row('Mistake Notebook','','notebook',0,'bookmark')+'</section>')
  if(current==='progress')$('view').querySelector('.columns').insertAdjacentHTML('afterend',insightCards());
  if(current==='progress')$('view').insertAdjacentHTML('beforeend','<div class="desk analytics-grid"><div class="activity-pair">'+weekly()+heatmap()+'</div>'+scoreTrend()+'</div>'+note());
  if(current==='progress')$('view').querySelector('.stack:last-child').insertAdjacentHTML('afterbegin','<section class="card"><h2>Skill Mastery</h2>'+profiles.slice(0,3).map(x=>row(x.name,x.label==='Insufficient evidence'?x.label:x.label+' · '+x.confidence+' evidence','lesson',x.l.id,x.rw?'rw':'math')).join('')+'<button class="textbtn" onclick="enterStudy(\'mastery\')">Full skill and score report</button></section>')
@@ -181,7 +195,7 @@ function heatmap(weeks=12){
  const count=weeks*7,log=st.events(0),days=attemptDays(log,count),first=days[0].date,last=days.at(-1).date,total=days.reduce((n,x)=>n+x.n,0),active=days.filter(x=>x.n).length
  const weekdayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
  const firstWeekday=new Date(first+'T12:00:00').getDay()
- return `<section class="card heat-card"><div class="stat-head"><h2>Study Consistency</h2><select aria-label="Activity calendar period" onchange="this.closest('section').outerHTML=heatmap(+this.value)"><option value="12">12 weeks</option><option value="6" ${weeks===6?'selected':''}>6 weeks</option></select><div class="chart-headline"><strong>${active}</strong><span>active day${active===1?'':'s'}</span></div></div><div class="heat-labels"><span>${first.slice(5).replace('-','/')}</span><span>${last.slice(5).replace('-','/')}</span></div><div class="heat-wrap"><div class="heat-weekdays">${Array.from({length:7},(_,i)=>'<span>'+weekdayNames[(firstWeekday+i)%7]+'</span>').join('')}</div><div class="heat-grid" style="--weeks:${weeks}">${days.map(x=>`<button type="button" class="heat-cell level-${x.n===0?0:x.n<=2?1:x.n<=5?2:x.n<=10?3:4}" aria-label="${x.date}: ${x.n} question${x.n===1?'':'s'}, ${x.c} correct" title="${x.date}: ${x.n} question${x.n===1?'':'s'}" onclick="this.closest('section').querySelector('output').textContent=this.getAttribute('aria-label')"></button>`).join('')}</div></div><div class="heat-footer"><output>${total} question${total===1?'':'s'}</output><span class="heat-legend" aria-label="Less to more questions">Less ${[0,1,2,3,4].map(i=>'<i class="level-'+i+'"></i>').join('')} More</span></div></section>`
+ return `<section class="card heat-card"><div class="stat-head"><h2>Study Consistency</h2><select aria-label="Activity calendar period" onchange="this.closest('section').outerHTML=heatmap(+this.value)"><option value="12">12 weeks</option><option value="6" ${weeks===6?'selected':''}>6 weeks</option></select><div class="chart-headline"><strong>${active}</strong><span>active day${active===1?'':'s'}</span></div></div><div class="heat-labels"><span>${first.slice(5).replace('-','/')}</span><span>${last.slice(5).replace('-','/')}</span></div><div class="heat-wrap"><div class="heat-weekdays">${Array.from({length:7},(_,i)=>'<span>'+weekdayNames[(firstWeekday+i)%7]+'</span>').join('')}</div><div class="heat-grid" style="--weeks:${weeks}">${days.map(x=>`<button type="button" class="heat-cell level-${x.n===0?0:x.n<=2?1:x.n<=5?2:x.n<=10?3:4}" aria-label="${x.date}: ${x.n} question${x.n===1?'':'s'}, ${x.c} correct" title="${x.date}: ${x.n} question${x.n===1?'':'s'}" onclick="if(${x.n})return enterStudy('reports','${x.date}');this.closest('section').querySelector('output').textContent=this.getAttribute('aria-label')"></button>`).join('')}</div></div><div class="heat-footer"><output>${total} question${total===1?'':'s'}</output><span class="heat-legend" aria-label="Less to more questions">Less ${[0,1,2,3,4].map(i=>'<i class="level-'+i+'"></i>').join('')} More</span></div></section>`
 }
 function dashboardMetrics(){
  const log=st.events(0),today=log.filter(a=>a.date===st.day()).length,due=st.queue(0).length
@@ -204,6 +218,7 @@ function showSearch(){
 }
 function searchDashboard(){
  const q=$('searchQuery').value.toLowerCase().trim(),results=[]
+ for(const [title,key,id] of tools25)if(q&&title.toLowerCase().includes(q))results.push({title,sub:'Study',action:()=>enterStudy(key,id)})
  for(const [key,title] of nav){if(!q||title.toLowerCase().includes(q))results.push({title,sub:'Page',action:()=>go(key)})}
  for(const l of st.ls(0)){if(!q||[l.name,l.u,...(l.skills||[])].join(' ').toLowerCase().includes(q))results.push({title:l.name,sub:l.u,action:()=>enterStudy('lesson',l.id)})}
  const list=$('searchResults');list.replaceChildren()

@@ -1,5 +1,9 @@
 # SAT Daily
 
+## Phase 2.5 · Private review
+
+Dedicated Training and Tests, shared desktop and mobile navigation, searchable tools, filtered Question Bank, bookmarks and named sets, saved attempt reports, chart to practice links. Removed the legacy illustration renderer and redirected old standalone study entry. Eight new items bring fixed SAT inventory to 875. Local storage stays origin-specific. Run node ../prism-test.cjs inside dist. Responsive checks at 320, 375, 768, 970 and 1350 CSS pixels in Chromium. No physical device verification.
+
 ## Phase 2 · December 2026
 
 Practice → Training adds seven Desmos Academy labs with local plots and numeric checks, five-question speed rounds with subject pacing and skill breakdowns, vocabulary practice and explicit recall, and cross-family transfer using recent misses first. Seven follow-ups and eight context items bring the bank to 867. Shared exposure rules apply. Lab checks are stored separately from SAT attempts.
